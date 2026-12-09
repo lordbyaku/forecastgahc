@@ -1,0 +1,11 @@
+# Cadangan bila Document Root subdomain belum diarahkan ke folder /public.
+# Semua request diteruskan ke public/, file sensitif (.env, vendor, storage) tidak bisa dibuka.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(\.env|\.git|composer\.(json|lock)|artisan|vendor/|storage/|bootstrap/|config/|database/|routes/|app/|resources/|tests/) - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

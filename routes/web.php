@@ -1,0 +1,75 @@
+<?php
+
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\DailyRevenueController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeployHookController;
+use App\Http\Controllers\MasterDataController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SharedViewController;
+use App\Http\Controllers\ShareLinkController;
+use App\Http\Controllers\UserController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Route;
+
+// Halaman tamu
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+});
+
+// Link share read-only (tanpa login)
+Route::get('/share/{token}', [SharedViewController::class, 'show'])
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->middleware('throttle:60,1')
+    ->name('share.show');
+
+// Deploy otomatis (dipanggil GitHub Actions)
+Route::post('/deploy/hook', DeployHookController::class)
+    ->middleware('throttle:5,1')
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->name('deploy.hook');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/meeting-room', [AvailabilityController::class, 'index'])->name('availability.index');
+    Route::get('/meeting-room/check', [AvailabilityController::class, 'check'])->name('availability.check');
+
+    Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::resource('bookings', BookingController::class);
+
+    Route::get('/revenue', [DailyRevenueController::class, 'index'])->name('revenue.index');
+    Route::post('/revenue', [DailyRevenueController::class, 'store'])->name('revenue.store');
+    Route::post('/revenue/{revenue}/lock', [DailyRevenueController::class, 'toggleLock'])->name('revenue.lock');
+    Route::post('/revenue/import', [DailyRevenueController::class, 'importPreview'])->name('revenue.import');
+    Route::post('/revenue/import/confirm', [DailyRevenueController::class, 'importConfirm'])->name('revenue.import.confirm');
+    Route::get('/revenue/template', [DailyRevenueController::class, 'template'])->name('revenue.template');
+
+    Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/forecast', [ReportController::class, 'bookings'])->name('reports.bookings');
+    Route::get('/laporan/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
+
+    Route::get('/master/{type?}', [MasterDataController::class, 'index'])->name('master.index');
+    Route::post('/master/{type}', [MasterDataController::class, 'store'])->name('master.store');
+    Route::put('/master/{type}/{id}', [MasterDataController::class, 'update'])->whereNumber('id')->name('master.update');
+    Route::delete('/master/{type}/{id}', [MasterDataController::class, 'destroy'])->whereNumber('id')->name('master.destroy');
+
+    Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+    Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
+    Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
+
+    Route::get('/share-links', [ShareLinkController::class, 'index'])->name('share-links.index');
+    Route::post('/share-links', [ShareLinkController::class, 'store'])->name('share-links.store');
+    Route::post('/share-links/{shareLink}/revoke', [ShareLinkController::class, 'revoke'])->name('share-links.revoke');
+
+    Route::get('/riwayat', [ActivityLogController::class, 'index'])->name('logs.index');
+
+    Route::get('/akun/pin', [ProfileController::class, 'edit'])->name('profile.pin');
+    Route::put('/akun/pin', [ProfileController::class, 'updatePin'])->name('profile.pin.update');
+});

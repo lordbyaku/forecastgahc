@@ -1,0 +1,189 @@
+# Tes + build + deploy otomatis ke cPanel (Niagahoster) lewat FTPS (lftp) setiap push ke branch main.
+# Polanya sama dengan Smart Order, ditambah build Laravel (composer + Vite) dan deploy hook untuk migrasi.
+#
+# Secrets wajib (GitHub → Settings → Secrets and variables → Actions):
+#   FTP_SERVER       alamat server cPanel (lihat "Configure FTP Client"), BUKAN ftp.grandartoshotel.com
+#   FTP_USERNAME     akun FTP khusus deploy, contoh: deploy-forecast@grandartoshotel.com
+#   FTP_PASSWORD     password akun FTP tersebut
+#   FTP_SERVER_DIR   folder aplikasi relatif dari home akun FTP, WAJIB diakhiri "/", contoh: ./
+#   APP_URL          https://forecast.grandartoshotel.com
+#   DEPLOY_HOOK_KEY  sama persis dengan DEPLOY_HOOK_KEY di file .env server (min. 32 karakter)
+# Opsional:
+#   FTP_PROTOCOL     ftps (bawaan) atau ftp bila server tidak mendukung TLS
+#   FTP_PORT         21 (bawaan)
+name: Deploy ke cPanel
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'sync.bat'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tes otomatis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v5
+
+      - name: Siapkan PHP 8.2
+        uses: shivammathur/setup-php@2.31.1
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, zip, gd, intl
+          coverage: none
+
+      - name: Siapkan Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependency PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install & build aset (Vite)
+        run: npm ci && npm run build
+
+      - name: Cek gaya kode (Laravel Pint)
+        run: vendor/bin/pint --test
+
+      - name: Jalankan tes
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+  deploy:
+    name: Upload ke cPanel
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v5
+
+      - name: Siapkan PHP 8.2
+        uses: shivammathur/setup-php@2.31.1
+        with:
+          php-version: '8.2'
+          extensions: mbstring, zip, gd, intl
+          coverage: none
+
+      - name: Siapkan Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Pastikan file rahasia tidak ikut
+        run: |
+          for f in .env .env.production database/database.sqlite; do
+            if [ -e "$f" ]; then echo "::error::$f tidak boleh ada di repository"; exit 1; fi
+          done
+
+      - name: Cek secrets
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          missing=""
+          [ -z "$S" ] && missing="$missing FTP_SERVER"
+          [ -z "$U" ] && missing="$missing FTP_USERNAME"
+          [ -z "$P" ] && missing="$missing FTP_PASSWORD"
+          [ -z "$D" ] && missing="$missing FTP_SERVER_DIR"
+          if [ -n "$missing" ]; then echo "::error::Secrets belum diisi:$missing"; exit 1; fi
+          case "$D" in */) ;; *) echo "::error::FTP_SERVER_DIR harus diakhiri '/'"; exit 1;; esac
+
+      - name: Install dependency produksi (tanpa dev)
+        run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Build aset (Vite)
+        run: npm ci && npm run build
+
+      - name: Siapkan file yang akan diupload
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/deploy"
+          rsync -a ./ "$RUNNER_TEMP/deploy/" \
+            --exclude '.git' --exclude '.github' --exclude '.gitignore' --exclude '.gitattributes' \
+            --exclude 'node_modules' --exclude 'tests' --exclude 'sync.bat' --exclude '*.md' \
+            --exclude '.env' --exclude '.env.*' --exclude 'database/*.sqlite' \
+            --exclude 'phpunit.xml' --exclude '.editorconfig' \
+            --exclude 'storage/logs/*.log' --exclude 'bootstrap/cache/*.php'
+          cp .env.example "$RUNNER_TEMP/deploy/.env.example"
+          echo "Jumlah file: $(cd "$RUNNER_TEMP/deploy" && find . -type f | wc -l)"
+
+      - name: Pasang lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+
+      - name: Upload ke cPanel (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+          FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          set -e
+          PORT="${FTP_PORT:-21}"
+          if [ "${FTP_PROTOCOL:-ftps}" = "ftp" ]; then
+            SSL="set ftp:ssl-allow no;"
+            echo "Mode: FTP biasa (tanpa TLS)"
+          else
+            SSL="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no;"
+            echo "Mode: FTPS (TLS)"
+          fi
+          SRC="$RUNNER_TEMP/deploy"
+          # Tanpa --delete: .env, log, sesi, dan cache di server TIDAK pernah dihapus.
+          # vendor/ dibandingkan per ukuran file (--ignore-time) supaya tidak upload ulang ribuan file tiap deploy;
+          # vendor/composer & vendor/autoload.php selalu diupload karena isinya bisa berubah walau ukurannya sama.
+          export LFTP_PASSWORD="$FTP_PASSWORD"
+          lftp -u "$FTP_USERNAME" --env-password -p "$PORT" "$FTP_SERVER" <<LFTP
+          $SSL
+          set ftp:passive-mode true
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          set cmd:fail-exit true
+          mirror --reverse --verbose=1 --parallel=6 --no-perms --ignore-time --exclude-glob composer/ --exclude-glob autoload.php "$SRC/vendor/" "${FTP_SERVER_DIR}vendor/"
+          mirror --reverse --verbose=1 --parallel=4 --no-perms "$SRC/vendor/composer/" "${FTP_SERVER_DIR}vendor/composer/"
+          put -O "${FTP_SERVER_DIR}vendor/" "$SRC/vendor/autoload.php"
+          mirror --reverse --verbose=1 --parallel=4 --no-perms --exclude-glob vendor/ "$SRC/" "$FTP_SERVER_DIR"
+          bye
+          LFTP
+
+      - name: Jalankan migrasi & cache (deploy hook)
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          DEPLOY_HOOK_KEY: ${{ secrets.DEPLOY_HOOK_KEY }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$DEPLOY_HOOK_KEY" ]; then
+            echo "::warning::Secret APP_URL / DEPLOY_HOOK_KEY belum diisi. Migrasi database tidak dijalankan otomatis."
+            exit 0
+          fi
+          code=$(curl -sS -o hook.json -w '%{http_code}' -X POST -H "X-Deploy-Key: $DEPLOY_HOOK_KEY" -H 'Accept: application/json' "${APP_URL%/}/deploy/hook")
+          cat hook.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::Deploy hook gagal (HTTP $code). Cek DEPLOY_HOOK_KEY di .env server dan storage/logs di cPanel."
+            exit 1
+          fi
+
+      - name: Selesai
+        run: echo "Deploy selesai → commit ${GITHUB_SHA::7}"
