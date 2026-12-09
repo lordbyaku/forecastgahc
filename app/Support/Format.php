@@ -30,13 +30,24 @@ class Format
         return number_format($ratio * 100, $decimals, ',', '.').'%';
     }
 
-    /** Mengubah "1.234.567" atau "1234567,50" menjadi float. */
+    /**
+     * Mengubah angka format Indonesia menjadi float.
+     * "350.000" → 350000, "1.250.000,50" → 1250000.5, "Rp 65.000.000" → 65000000.
+     * Titik dianggap pemisah ribuan, kecuali pola desimal mesin seperti "500000.00".
+     */
     public static function parseNumber(mixed $value): float
     {
-        if (is_numeric($value)) {
+        if (is_int($value) || is_float($value)) {
             return (float) $value;
         }
-        $clean = preg_replace('/[^\d,.-]/', '', (string) $value);
+        $clean = preg_replace('/[^\d,.-]/', '', trim((string) $value));
+        if ($clean === '' || $clean === '-') {
+            return 0.0;
+        }
+        // Angka dari sistem/CSV: satu titik diikuti 1-2 digit desimal, tanpa koma ("500000.00").
+        if (preg_match('/^-?\d+\.\d{1,2}$/', $clean)) {
+            return (float) $clean;
+        }
         $clean = str_replace('.', '', $clean);
         $clean = str_replace(',', '.', $clean);
 

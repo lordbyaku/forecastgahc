@@ -20,9 +20,13 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
-        $pin = (string) env('SEED_ADMIN_PIN', '');
+        // Lewat config (bukan env()) supaya tetap terbaca walau config sudah di-cache.
+        $pin = (string) config('app.seed_admin_pin', '');
         if (! preg_match('/^\d{5}$/', $pin)) {
-            $pin = str_pad((string) random_int(0, 99999), 5, '0', STR_PAD_LEFT);
+            // Tidak membuat PIN acak: PIN acak tidak pernah terlihat oleh siapa pun (output deploy disensor).
+            $this->command?->error('Admin belum dibuat: isi SEED_ADMIN_PIN (5 digit) di .env lalu jalankan deploy lagi.');
+
+            return;
         }
 
         User::create(['name' => 'Admin', 'role' => Role::Admin, 'password' => $pin, 'is_active' => true]);

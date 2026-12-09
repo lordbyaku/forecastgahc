@@ -5,6 +5,13 @@ mengupload ke cPanel lewat FTPS. Bedanya, aplikasi ini Laravel, jadi GitHub Acti
 menjalankan tes, build (composer + Vite), dan memanggil **deploy hook** untuk migrasi database
 (hosting tidak punya SSH).
 
+## 0. Cek DNS dulu
+Domain `grandartoshotel.com` saat ini mengarah ke server lain (IP `35.194.236.124`, nginx), dan
+subdomain `forecast` belum ada di DNS. Pastikan siapa yang mengelola DNS:
+- Jika nameserver domain = Niagahoster, subdomain yang dibuat di cPanel otomatis punya DNS.
+- Jika DNS dikelola di tempat lain, tambahkan **A record** `forecast` → **IP server cPanel**
+  (lihat "Shared IP Address" di panel kanan cPanel). AutoSSL baru bisa jalan setelah DNS ini aktif.
+
 ## 1. Subdomain, SSL & PHP
 1. cPanel → **Domains** → buat `forecast.grandartoshotel.com`.
    **Document Root: `forecast.grandartoshotel.com/public`**. Folder `public` wajib, supaya file `.env`
@@ -13,7 +20,8 @@ menjalankan tes, build (composer + Vite), dan memanggil **deploy hook** untuk mi
    dan memblokir file sensitif. Tetap disarankan mengubah Document Root.)*
 2. cPanel → **SSL/TLS Status** → jalankan **AutoSSL** untuk subdomain tersebut.
 3. cPanel → **Select PHP Version** → pilih **PHP 8.2** atau 8.3, lalu centang ekstensi:
-   `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `fileinfo`, `zip`, `gd`, `intl`, `bcmath`.
+   `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `dom`, `simplexml`, `xmlreader`, `xmlwriter`,
+   `ctype`, `fileinfo`, `iconv`, `zip`, `gd`, `intl`, `bcmath` (ekstensi `zip`, `gd`, dan `xml*` dibutuhkan untuk import/export Excel).
 
 ## 2. Database
 cPanel → **MySQL Databases**:
@@ -42,6 +50,10 @@ cPanel → **MySQL Databases**:
 
 > `.env` tidak pernah ada di GitHub dan **tidak pernah ditimpa** oleh deploy.
 
+> **Penting:** setiap deploy menyimpan isi `.env` ke cache. Jika `.env` diubah lewat File Manager,
+> perubahannya baru terpakai setelah deploy berikutnya. Untuk menerapkan tanpa ubah kode, buka
+> GitHub → **Actions → Deploy ke cPanel → Run workflow**.
+
 ## 4. Deploy otomatis dari GitHub
 1. cPanel → **FTP Accounts** → buat akun khusus, misalnya `deploy-forecast@grandartoshotel.com`.
    Arahkan *Directory*-nya ke folder aplikasi **`forecast.grandartoshotel.com`** (folder induk `public`,
@@ -64,6 +76,9 @@ cPanel → **MySQL Databases**:
    Deploy berikutnya jauh lebih cepat.
 4. Setelah deploy pertama selesai, buka `https://forecast.grandartoshotel.com` → login
    **Admin** + PIN dari `SEED_ADMIN_PIN` → segera **Ganti PIN**, lalu hapus `SEED_ADMIN_PIN` dari `.env`.
+   Jika `SEED_ADMIN_PIN` kosong, admin tidak dibuat dan langkah deploy hook menampilkan peringatan.
+   Isi PIN, lalu jalankan workflow lagi.
+5. Buat **minimal 2 akun Admin**, supaya bila satu lupa PIN, admin lain bisa me-reset-nya.
 
 ## 5. Setelah online
 - **Master Data**: isi kapasitas meeting room, harga paket, rate tipe kamar, dan budget tiap bulan.
@@ -85,4 +100,6 @@ cPanel → **MySQL Databases**:
 | "Deploy hook gagal (HTTP 500)" | Biasanya koneksi database salah. Cek `DB_*` di `.env` dan log di `storage/logs` |
 | Tampilan berantakan (tanpa CSS) | Document Root belum mengarah ke `/public`, atau folder `public/build` belum terupload |
 | Upload FTP gagal (TLS) | Tambahkan secret `FTP_PROTOCOL` = `ftp` |
-| Error 419 (page expired) | Sesi habis. Muat ulang halaman, lalu login lagi |
+| Error 419 (page expired) | Sesi habis. Muat ulang halaman, lalu login lagi. Pastikan membuka lewat **https://** |
+| Ubah `.env` tapi tidak berpengaruh | Config ter-cache. Jalankan ulang workflow (Actions → Run workflow) |
+| Satu-satunya admin lupa PIN | phpMyAdmin → tabel `users` → baris admin itu: ubah `name` jadi mis. `Admin Lama` dan `role` jadi `viewer`. Lalu isi `SEED_ADMIN_PIN` di `.env` dan jalankan ulang workflow. User `Admin` baru akan dibuat |

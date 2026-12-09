@@ -45,7 +45,9 @@ class BookingRequest extends FormRequest
         return [
             'company_name' => ['required', 'string', 'max:150'],
             'segment_id' => ['nullable', Rule::exists('segments', 'id')],
-            'sales_id' => ['required', Rule::exists('users', 'id')->where('is_active', true)],
+            'sales_id' => ['required', $this->route('booking')?->sales_id == $this->input('sales_id')
+                ? Rule::exists('users', 'id')
+                : Rule::exists('users', 'id')->where('is_active', true)],
             'contact_name' => ['nullable', 'string', 'max:100'],
             'contact_phone' => ['nullable', 'string', 'max:40'],
             'status' => ['required', Rule::in($statuses)],

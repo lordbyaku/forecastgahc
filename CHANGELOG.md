@@ -14,6 +14,34 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-09
+
+Hasil audit sebelum deploy pertama.
+
+### Diperbaiki
+- **Angka format Indonesia salah dibaca**: "350.000" di Master Data/Budget tersimpan sebagai 350,
+  dan "1.500" sebagai 1,5. Sekarang titik selalu dianggap pemisah ribuan.
+- **Import VHP salah membaca tanggal**: "06/12/2026" terbaca 12 Juni (format Amerika). Sekarang
+  hari dulu (dd/mm/yyyy, dd-mm-yyyy), selain format ISO dan serial Excel. Tanggal tidak valid
+  ditandai error di preview. Import dibatasi 400 baris per file.
+- **Admin pertama bisa terkunci**: bila `SEED_ADMIN_PIN` kosong, sistem membuat PIN acak yang tidak
+  pernah terlihat. Sekarang admin tidak dibuat, dan deploy hook memberi peringatan untuk mengisi PIN.
+  PIN dibaca lewat config sehingga tetap terbaca walau config sudah di-cache.
+- **Master data muncul lagi setiap deploy**: ruang/paket yang dihapus atau diganti nama dibuat ulang
+  oleh seeder. Sekarang seeder hanya mengisi tabel yang masih kosong.
+- Booking milik sales yang sudah dinonaktifkan tetap bisa diedit tanpa harus mengganti sales.
+
+### Keamanan
+- HTTP otomatis dialihkan ke HTTPS. Ditambah header keamanan (nosniff, X-Frame-Options,
+  Referrer-Policy `same-origin` supaya token link share tidak bocor).
+- Batas salah PIN per IP dinaikkan menjadi 60 per 15 menit, karena semua komputer kantor memakai satu
+  IP publik. Batas per nama tetap 5.
+
+### Lain-lain
+- Panjang string default 191 untuk kompatibilitas MySQL/MariaDB lama (utf8mb4).
+- Cache browser 1 tahun untuk aset build (CSS/JS/font).
+- Tes baru: format angka, tanggal import, seeder, deploy hook (52 tes, lulus di SQLite & MariaDB).
+
 ## [1.0.0] - 2026-12-09
 
 ### Ditambahkan
@@ -50,5 +78,6 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 - Tes otomatis (PHPUnit) untuk login/PIN, hak akses, bentrok ruang, revenue VHP, share link,
   master data, dan perhitungan dashboard.
 
-[Unreleased]: https://github.com/lordbyaku/forecastgahc/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lordbyaku/forecastgahc/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/lordbyaku/forecastgahc/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lordbyaku/forecastgahc/releases/tag/v1.0.0

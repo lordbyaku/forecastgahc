@@ -16,7 +16,7 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     // Versi aplikasi, samakan dengan rilis terbaru di CHANGELOG.md.
-    'version' => '1.0.0',
+    'version' => '1.0.1',
 
     /*
     |--------------------------------------------------------------------------
@@ -105,6 +105,9 @@ return [
     | Minimal 32 karakter. Kosong = endpoint nonaktif.
     */
     'deploy_hook_key' => env('DEPLOY_HOOK_KEY', ''),
+
+    // PIN user "Admin" pertama (hanya dipakai saat belum ada admin). Hapus dari .env setelah login.
+    'seed_admin_pin' => env('SEED_ADMIN_PIN', ''),
 
     'key' => env('APP_KEY'),
 

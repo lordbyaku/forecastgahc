@@ -14,6 +14,9 @@ use Illuminate\Database\Seeder;
 /**
  * Master data awal, diambil dari isian file Excel "Forecast Update January - December 2026".
  * Kapasitas ruang & harga paket dikosongkan: isi lewat menu Master Data.
+ *
+ * Seeder ini ikut jalan di setiap deploy, jadi tiap tabel HANYA diisi bila masih kosong.
+ * Data yang sudah diubah, dinonaktifkan, atau dihapus admin tidak dimunculkan lagi.
  */
 class MasterDataSeeder extends Seeder
 {
@@ -32,7 +35,7 @@ class MasterDataSeeder extends Seeder
             ['Limaran Sky Lounge', null],
             ['Pandan Resto', null],
         ];
-        foreach ($rooms as $i => [$name, $combo]) {
+        foreach (MeetingRoom::exists() ? [] : $rooms as $i => [$name, $combo]) {
             MeetingRoom::firstOrCreate(['name' => $name], ['combinable_with' => $combo, 'sort_order' => $i + 1]);
         }
 
@@ -45,7 +48,7 @@ class MasterDataSeeder extends Seeder
             ['Graduation Package', null],
             ['Room Rental', 'Sewa ruang saja'],
         ];
-        foreach ($packages as $i => [$name, $desc]) {
+        foreach (MeetingPackage::exists() ? [] : $packages as $i => [$name, $desc]) {
             MeetingPackage::firstOrCreate(['name' => $name], ['description' => $desc, 'sort_order' => $i + 1]);
         }
 
@@ -54,7 +57,7 @@ class MasterDataSeeder extends Seeder
             ['Premiere Twin', 'PRT'], ['Grand Premiere', 'GPRE'], ['Junior Suite', 'JST'],
             ['Executive Suite', 'EST'], ['Presidential Suite', 'PST'], ['Extra Bed', 'EB'],
         ];
-        foreach ($roomTypes as $i => [$name, $code]) {
+        foreach (RoomType::exists() ? [] : $roomTypes as $i => [$name, $code]) {
             RoomType::firstOrCreate(['name' => $name], ['code' => $code, 'sort_order' => $i + 1]);
         }
 
@@ -64,12 +67,15 @@ class MasterDataSeeder extends Seeder
             Segment::class => ['Corporate', 'Government', 'Travel Agent', 'Wedding / Social', 'Individual'],
         ];
         foreach ($simple as $model => $names) {
-            foreach ($names as $i => $name) {
+            foreach ($model::exists() ? [] : $names as $i => $name) {
                 $model::firstOrCreate(['name' => $name], ['sort_order' => $i + 1]);
             }
         }
 
         // Budget Desember 2026 dari file "Forecast Revenue May - December 2026".
+        if (Budget::exists()) {
+            return;
+        }
         Budget::firstOrCreate(['year' => 2026, 'month' => 12], [
             'room_revenue' => 2103618400,
             'banquet_revenue' => 666100000,

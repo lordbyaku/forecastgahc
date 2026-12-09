@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -31,7 +33,9 @@ class DeployHookController extends Controller
         ] as [$command, $args]) {
             Artisan::call($command, $args);
             // Output seeder tidak dikirim balik karena bisa memuat PIN admin awal.
-            $output[$command] = $command === 'db:seed' ? 'done' : trim(Artisan::output());
+            $output[$command] = $command === 'db:seed'
+                ? (User::where('role', Role::Admin)->exists() ? 'done' : 'PERHATIAN: belum ada admin. Isi SEED_ADMIN_PIN (5 digit) di .env lalu deploy ulang.')
+                : trim(Artisan::output());
         }
 
         Log::info('Deploy hook dijalankan', ['ip' => $request->ip()]);

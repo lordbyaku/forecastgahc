@@ -22,7 +22,8 @@ class LoginController extends Controller
     public const LOCK_SECONDS = 900;
 
     /** Batas percobaan per IP (mencegah tebak banyak nama sekaligus). */
-    public const MAX_ATTEMPTS_PER_IP = 20;
+    // Longgar karena semua komputer kantor keluar lewat satu IP publik yang sama.
+    public const MAX_ATTEMPTS_PER_IP = 60;
 
     public function show(): View
     {
