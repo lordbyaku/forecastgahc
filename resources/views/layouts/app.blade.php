@@ -58,15 +58,30 @@
                 Login sebagai<br><span class="font-semibold text-white">{{ $user->name }}</span> · {{ $user->role->label() }}
                 <div class="mt-1 text-[11px] text-[#8a95a1]">v{{ config('app.version') }}</div>
             </div>
-            <button type="button" @click="$store.theme.toggle()" title="Ganti tema tampilan"
-                    class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
-                <x-icon name="palette" class="size-5 shrink-0" />
-                <span x-show="!$store.sidebar.collapsed">Tema: <span x-text="$store.theme.current === 'glass' ? 'Glass 3D' : 'Klasik'"></span></span>
-            </button>
+            <div class="relative" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
+                <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true" title="Pilih tema tampilan"
+                        class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
+                    <x-icon name="palette" class="size-5 shrink-0" />
+                    <span x-show="!$store.sidebar.collapsed">Tema: <span x-text="$store.theme.label"></span></span>
+                </button>
+                <div x-show="open" x-cloak x-transition.opacity role="menu" aria-label="Pilih tema"
+                     class="theme-menu absolute bottom-full left-0 z-50 mb-2 w-52 rounded-xl border border-white/15 bg-[#1b2530] p-1.5 shadow-2xl">
+                    <template x-for="t in $store.theme.list" :key="t.id">
+                        <button type="button" role="menuitemradio" :aria-checked="$store.theme.current === t.id"
+                                @click="$store.theme.set(t.id); open = false"
+                                class="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold text-[#e6eaee] hover:bg-white/10"
+                                :class="$store.theme.current === t.id && 'bg-white/10'">
+                            <span class="size-4 shrink-0 rounded-full border border-white/40" :style="`background:${t.swatch}`"></span>
+                            <span class="flex-1" x-text="t.label"></span>
+                            <span x-show="$store.theme.current === t.id" aria-hidden="true">✓</span>
+                        </button>
+                    </template>
+                </div>
+            </div>
             <a href="{{ route('profile.pin') }}" title="Ganti PIN" class="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
                 <x-icon name="key" class="size-5 shrink-0" /><span x-show="!$store.sidebar.collapsed">Ganti PIN</span>
             </a>
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" @submit="window.clearTrisnaHistory?.()">
                 @csrf
                 <button type="submit" title="Keluar" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
                     <x-icon name="logout" class="size-5 shrink-0" /><span x-show="!$store.sidebar.collapsed">Keluar</span>

@@ -25,7 +25,7 @@ pencapaian terhadap budget selalu terbarui otomatis.
 
 - **Sidebar** di kiri berisi semua menu. Klik **Perkecil menu** untuk menyisakan ikon saja. Pilihan ini diingat browser.
 - Di HP, buka menu dengan tombol ☰ di kiri atas.
-- **Tema tampilan**: pilih **Glass** (kartu kaca 3D) atau **Klasik** lewat tombol tema di bawah sidebar.
+- **Tema tampilan**: klik **Tema** di bawah sidebar lalu pilih salah satu dari 3 tema: **Glass Gradasi** (kartu kaca 3D di atas latar gelap penuh warna, bawaan), **Glass Solid** (kartu kaca yang sama di atas latar satu warna teal), atau **Klasik** (terang dan sederhana). Pilihan diingat di browser masing-masing.
 - **Tanya Trisna**: tombol chat bulat di kanan bawah. Tanyakan cara memakai aplikasi, misalnya "cara input booking banquet".
 
 ## Dashboard

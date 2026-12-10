@@ -1,5 +1,5 @@
 {{-- Widget chat "Tanya Trisna" (kanan bawah). Dibuka juga lewat event window "trisna-open". --}}
-<div x-data="trisna(@js(route('trisna.ask')), @js(auth()->user()->name))" @trisna-open.window="open = true; $nextTick(() => $refs.input?.focus())"
+<div x-data="trisna(@js(route('trisna.ask')), @js(auth()->user()->name), @js(auth()->id()))" @trisna-open.window="open = true; $nextTick(() => $refs.input?.focus())"
      @keydown.escape.window="open = false" class="trisna fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6">
 
     <section x-cloak x-show="open" x-transition.origin.bottom.right

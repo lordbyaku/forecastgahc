@@ -14,6 +14,14 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Keamanan
+- Riwayat chat Tanya Trisna kini disimpan per pengguna dan dihapus saat logout/login, supaya di komputer
+  bersama pengguna berikutnya tidak bisa melihat percakapan pengguna sebelumnya.
+
+### Diperbaiki
+- Gemini 2.5 Flash: fitur "thinking" dimatikan dan batas output dinaikkan, karena token thinking ikut
+  memakan jatah output sehingga jawaban Trisna bisa terpotong atau kosong.
+
 ### Ditambahkan
 - **Panduan Pengguna** (menu **Panduan**): seluruh cara pakai per menu, status booking, hak akses tiap
   role, dan FAQ, dengan daftar isi. Sumbernya satu file `resources/docs/panduan.md`, jadi panduan
@@ -32,7 +40,8 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 - **Tema "3D Glass Card Glassmorphism"** (bawaan, mengikuti referensi desain): latar gelap dengan cahaya
   ungu/pink/oranye/biru, kartu kaca (fill putih tembus, blur 40px, border 30%, radius 24px, inner glow,
   drop shadow) dengan tepi iridescent pelangi, kartu KPI yang miring 3D serta berkilau mengikuti
-  kursor, dan grafik yang ikut berganti warna sesuai tema. Tombol **Tema** di bawah sidebar untuk beralih ke **Klasik** (pilihan diingat browser). Efek
+  kursor, dan grafik yang ikut berganti warna sesuai tema. Tombol **Tema** di bawah sidebar membuka pilihan 3 tema: **Glass Gradasi** (bawaan), **Glass Solid** (kaca
+  yang sama di atas latar satu warna teal) dan **Klasik**. Pilihan diingat browser. Efek
   gerak otomatis mati bila perangkat meminta "reduced motion".
 
 ### Ditambahkan

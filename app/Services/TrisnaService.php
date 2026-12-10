@@ -46,7 +46,7 @@ class TrisnaService
                 ->post($this->endpoint(), [
                     'system_instruction' => ['parts' => [['text' => $this->systemPrompt($user)]]],
                     'contents' => $this->contents($history, $message),
-                    'generationConfig' => ['temperature' => 0.3, 'maxOutputTokens' => 1024],
+                    'generationConfig' => $this->generationConfig(),
                 ]);
         } catch (ConnectionException) {
             return $this->fromGuide($message, $links, 'Trisna sedang tidak bisa terhubung ke Gemini.');
@@ -68,6 +68,20 @@ class TrisnaService
         }
 
         return ['answer' => trim($text), 'source' => 'gemini', 'links' => $links];
+    }
+
+    /**
+     * Model 2.5 Flash memakai "thinking" yang ikut memakan jatah token output; tanpa dimatikan,
+     * jawaban bisa terpotong/kosong. Untuk tanya-jawab panduan, thinking tidak diperlukan.
+     */
+    private function generationConfig(): array
+    {
+        $config = ['temperature' => 0.3, 'maxOutputTokens' => 2048];
+        if (str_contains(strtolower((string) config('services.gemini.model')), '2.5-flash')) {
+            $config['thinkingConfig'] = ['thinkingBudget' => 0];
+        }
+
+        return $config;
     }
 
     private function endpoint(): string

@@ -1,5 +1,9 @@
-// Widget chat "Tanya Trisna". Riwayat disimpan di sessionStorage (hilang saat tab ditutup).
-const STORE_KEY = 'trisna-chat';
+// Widget chat "Tanya Trisna". Riwayat disimpan di sessionStorage per pengguna (hilang saat tab ditutup
+// atau logout), supaya di komputer bersama pengguna lain tidak melihat percakapan sebelumnya.
+export const STORE_PREFIX = 'trisna-chat:';
+export const clearTrisnaHistory = () => Object.keys(sessionStorage)
+    .filter((k) => k === 'trisna-chat' || k.startsWith(STORE_PREFIX))
+    .forEach((k) => sessionStorage.removeItem(k));
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -41,7 +45,8 @@ export const renderMarkdown = (text) => {
     return out.join('');
 };
 
-export default (endpoint, userName) => ({
+export default (endpoint, userName, userId) => ({
+    storeKey: STORE_PREFIX + userId,
     open: false,
     input: '',
     loading: false,
@@ -54,8 +59,8 @@ export default (endpoint, userName) => ({
     ],
 
     init() {
-        try { this.messages = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]'); } catch { this.messages = []; }
-        this.$watch('messages', (v) => sessionStorage.setItem(STORE_KEY, JSON.stringify(v.slice(-30))));
+        try { this.messages = JSON.parse(sessionStorage.getItem(this.storeKey) || '[]'); } catch { this.messages = []; }
+        this.$watch('messages', (v) => sessionStorage.setItem(this.storeKey, JSON.stringify(v.slice(-30))));
     },
 
     greeting() {

@@ -70,7 +70,8 @@ class GuideAndTrisnaTest extends TestCase
                 && str_contains($system, '=== PANDUAN ===')
                 && ! str_contains($system, 'DATA TERKINI')          // data tidak dikirim bila tidak diizinkan
                 && count($request['contents']) === 3
-                && $request['contents'][1]['role'] === 'model';
+                && $request['contents'][1]['role'] === 'model'
+                && $request['generationConfig']['thinkingConfig']['thinkingBudget'] === 0; // 2.5 Flash: thinking dimatikan
         });
     }
 

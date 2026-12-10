@@ -2,7 +2,9 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import bookingForm from './booking-form';
 import budgetGrid from './budget-grid';
-import trisna from './trisna';
+import trisna, { clearTrisnaHistory } from './trisna';
+
+window.clearTrisnaHistory = clearTrisnaHistory;
 
 /** Format angka ke "1.234.567". */
 window.formatNumber = (value) => {
@@ -22,19 +24,32 @@ Alpine.store('sidebar', {
     },
 });
 
-// Tema tampilan: 'glass' (3D Glass Card) atau 'classic'. Disimpan di browser.
+// Tema tampilan, disimpan di browser. Daftar yang sama dipakai skrip awal di layouts/base.
+export const THEMES = [
+    { id: 'glass', label: 'Glass Gradasi', swatch: 'linear-gradient(135deg,#7c3aed,#ec4899,#f97316)' },
+    { id: 'glass-solid', label: 'Glass Solid', swatch: '#0f5e66' },
+    { id: 'classic', label: 'Klasik', swatch: '#f4f7f7' },
+];
+const isGlass = () => (document.documentElement.dataset.theme || '').startsWith('glass');
+const isDarkGlass = () => document.documentElement.dataset.theme === 'glass';
+
 Alpine.store('theme', {
+    list: THEMES,
     current: document.documentElement.dataset.theme || 'glass',
-    toggle() {
-        this.current = this.current === 'glass' ? 'classic' : 'glass';
-        document.documentElement.dataset.theme = this.current;
-        localStorage.setItem('theme', this.current);
-        window.dispatchEvent(new CustomEvent('theme-changed', { detail: this.current }));
+    get label() {
+        return (THEMES.find((t) => t.id === this.current) || THEMES[0]).label;
+    },
+    set(id) {
+        if (!THEMES.some((t) => t.id === id)) return;
+        this.current = id;
+        document.documentElement.dataset.theme = id;
+        localStorage.setItem('theme', id);
+        window.dispatchEvent(new CustomEvent('theme-changed', { detail: id }));
     },
 });
 
 // Efek miring 3D + kilau mengikuti kursor pada kartu .tilt (hanya tema glass, mouse, tanpa reduced-motion).
-const tiltAllowed = () => document.documentElement.dataset.theme === 'glass'
+const tiltAllowed = () => isGlass()
     && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
 document.addEventListener('pointermove', (e) => {
     const card = e.target.closest?.('.tilt, .tilt-soft');
@@ -61,7 +76,7 @@ Alpine.data('trisna', trisna);
 
 // Warna grafik menyesuaikan tema (glass = latar gelap).
 window.chartTheme = () => {
-    const glass = document.documentElement.dataset.theme === 'glass';
+    const glass = isGlass();
     return {
         chart: { foreColor: glass ? '#c3c8e2' : '#5b6672' },
         grid: { borderColor: glass ? 'rgba(255,255,255,.08)' : '#eef1f4' },
@@ -109,7 +124,7 @@ Alpine.data('segmentBars', (data) => ({
         themedChart(this.$el, (t) => ({
             chart: { type: 'bar', stacked: true, height: Math.max(220, data.labels.length * 46 + 80), toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent', foreColor: t.chart.foreColor },
             series: [{ name: 'Room', data: data.room }, { name: 'Banquet', data: data.banquet }],
-            colors: [t.palette[0], t.palette[document.documentElement.dataset.theme === 'glass' ? 3 : 2]],
+            colors: [t.palette[0], t.palette[isDarkGlass() ? 3 : 2]],
             plotOptions: { bar: { horizontal: true, barHeight: '60%', borderRadius: 4 } },
             dataLabels: { enabled: false },
             xaxis: { categories: data.labels, labels: { formatter: juta } },
@@ -127,7 +142,7 @@ Alpine.data('segmentDonut', (data) => ({
             series: data.values,
             labels: data.labels,
             colors: t.palette,
-            stroke: { colors: [document.documentElement.dataset.theme === 'glass' ? 'rgba(255,255,255,.25)' : '#fff'] },
+            stroke: { colors: [isGlass() ? 'rgba(255,255,255,.25)' : '#fff'] },
             dataLabels: { formatter: (v) => v.toFixed(0) + '%' },
             legend: { position: 'bottom' },
             tooltip: { theme: t.tooltip.theme, y: { formatter: rupiah } },

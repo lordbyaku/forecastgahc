@@ -16,6 +16,7 @@
 
     <section class="flex flex-[1_1_480px] items-center justify-center px-6 py-12">
         <form method="POST" action="{{ route('login.attempt') }}" class="card tilt-soft w-full max-w-sm space-y-5 p-8"
+              x-init="window.clearTrisnaHistory?.()"
               x-data="{ pin: '', press(d) { if (this.pin.length < 5) this.pin += d }, back() { this.pin = this.pin.slice(0, -1) } }">
             @csrf
             <h2 class="text-2xl font-extrabold">Masuk</h2>
