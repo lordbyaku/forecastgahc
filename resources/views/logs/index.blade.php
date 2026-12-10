@@ -3,14 +3,16 @@
 @section('content')
 <header class="mb-5 flex flex-wrap items-end justify-between gap-4">
     <h1 class="text-2xl font-extrabold">Riwayat Perubahan Data</h1>
-    <form method="GET" class="flex items-end gap-2">
-        <div><label class="label text-xs" for="type">Jenis data</label>
-            <select class="input" id="type" name="type" onchange="this.form.submit()">
-                <option value="">Semua</option>
-                @foreach ($types as $t)<option value="{{ $t }}" @selected(request('type') === $t)>{{ $t }}</option>@endforeach
-            </select></div>
-    </form>
 </header>
+<form method="GET" class="card mb-4 flex flex-wrap items-end gap-3 p-4">
+    <x-date-range :period="$period" />
+    <div><label class="label text-xs" for="type">Jenis data</label>
+        <select class="input" id="type" name="type">
+            <option value="">Semua</option>
+            @foreach ($types as $t)<option value="{{ $t }}" @selected(request('type') === $t)>{{ $t }}</option>@endforeach
+        </select></div>
+    <button class="btn-primary">Tampilkan</button>
+</form>
 <div class="card overflow-x-auto">
     <table class="table-base min-w-[800px]">
         <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Data</th><th>Perubahan</th></tr></thead>

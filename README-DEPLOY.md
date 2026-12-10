@@ -85,6 +85,13 @@ cPanel → **MySQL Databases**:
 - **Pengguna**: buat akun untuk setiap sales (nama + PIN 5 digit), Manager/DOSM, dan Viewer.
 - **Share Read-only**: buat link untuk GM/Owner bila perlu.
 
+## Tax & service (opsional)
+Rate di booking dianggap **gross** (sudah termasuk tax & service 21%), sedangkan revenue VHP dan budget
+**nett**. Bila tarifnya berubah, tambahkan di `.env` lalu jalankan ulang workflow deploy:
+```
+TAX_SERVICE_RATE=0.21
+```
+
 ## Chatbot Tanya Trisna (opsional)
 Tanpa pengaturan apa pun, Trisna sudah jalan dalam **mode panduan** (mencari jawaban di panduan, tanpa AI).
 Untuk mengaktifkan AI Gemini gratis:

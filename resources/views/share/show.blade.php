@@ -8,22 +8,15 @@
                 <span class="badge bg-slate-100 text-slate-700">Read only</span> Grand Artos Hotel · {{ $link->label }}
             </div>
             <h1 class="mt-1 text-2xl font-extrabold">
-                {{ $link->show_dashboard ? 'Dashboard Forecast — '.$summary['from']->translatedFormat('F Y') : 'Ketersediaan Meeting Room' }}
+                {{ $link->show_dashboard ? 'Dashboard Forecast — '.$period->label() : 'Ketersediaan Meeting Room' }}
             </h1>
         </div>
-        @if ($link->show_dashboard)
-            <form method="GET" class="flex items-end gap-2">
-                <div>
-                    <label for="period" class="label text-xs">Bulan</label>
-                    <input type="month" id="period" name="period" value="{{ sprintf('%04d-%02d', $year, $month) }}" class="input" onchange="this.form.submit()">
-                </div>
-            </form>
-        @endif
     </header>
 
     @if ($link->show_dashboard)
+        @include('partials.dashboard-filter', ['action' => route('share.show', $token)])
         @if ($link->show_availability)
-            @include('partials.dashboard-body', ['gridAction' => route('share.show', $token), 'gridExtra' => ['period' => sprintf('%04d-%02d', $year, $month)]])
+            @include('partials.dashboard-body', ['gridAction' => route('share.show', $token), 'gridExtra' => $period->query('start', 'end') + ['basis' => $basis]])
         @else
             @include('partials.dashboard-body', ['gridAction' => null])
         @endif

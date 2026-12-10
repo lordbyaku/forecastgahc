@@ -35,6 +35,7 @@ class BudgetReportTest extends TestCase
 
     public function test_laporan_memisah_room_banquet_dan_menghitung_variance(): void
     {
+        config(['app.tax_service_rate' => 0]);
         Budget::create(['year' => 2026, 'month' => 3, 'room_revenue' => 10000000, 'banquet_revenue' => 20000000]);
         DailyRoomRevenue::create(['business_date' => '2026-03-10', 'rooms_available' => 190, 'rooms_sold' => 50, 'room_revenue' => 3000000]);
         $this->confirmedBooking();
@@ -60,7 +61,7 @@ class BudgetReportTest extends TestCase
     {
         $viewer = $this->user(Role::Viewer);
         $this->actingAs($viewer)->get(route('budget.index', ['year' => 2026]))->assertOk()->assertSee('Forecast vs Budget 2026');
-        $this->actingAs($viewer)->get(route('budget.export', ['year' => 2026]))->assertOk()->assertDownload('forecast-vs-budget-2026.xlsx');
+        $this->actingAs($viewer)->get(route('budget.export', ['year' => 2026]))->assertOk()->assertDownload('forecast-vs-budget-2026-nett.xlsx');
         $this->actingAs($viewer)->get(route('budget.edit', 2026))->assertForbidden();
     }
 

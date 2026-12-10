@@ -9,6 +9,7 @@ use App\Models\MeetingRoom;
 use App\Models\RoomType;
 use App\Models\Segment;
 use App\Services\SegmentReportService;
+use App\Support\RevenueBasis;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -52,7 +53,7 @@ class SegmentReportTest extends TestCase
         // Cancel tidak dihitung
         $this->booking('Corporate', 'cancel', [], [['Seminar', '2026-03-21', 500, 500000]]);
 
-        $r = app(SegmentReportService::class)->report(CarbonImmutable::parse('2026-03-01'), CarbonImmutable::parse('2026-03-31'));
+        $r = app(SegmentReportService::class)->report(CarbonImmutable::parse('2026-03-01'), CarbonImmutable::parse('2026-03-31'), RevenueBasis::GROSS);
         $by = collect($r['segments'])->keyBy('name');
 
         $gov = $by['Government'];
@@ -71,6 +72,17 @@ class SegmentReportTest extends TestCase
         $this->assertEqualsWithDelta(22800000 / 24800000, $gov['share'], 0.0001);
         $this->assertSame('Government', $r['segments'][0]['name']); // urut dari terbesar
         $this->assertTrue($by->has('Travel Agent'));                 // segment kosong tetap tampil
+
+        // Sales Performance: total per sales = total segment, pipeline ikut terbawa
+        $this->assertEquals(24800000, array_sum(array_column($r['sales'], 'total')));
+        $this->assertEquals(7500000, array_sum(array_column($r['sales'], 'pipeline')));
+        $govId = Segment::where('name', 'Government')->value('id');
+        $this->assertEquals(22800000, array_sum(array_map(fn ($p) => $p['by_segment'][$govId] ?? 0, $r['sales'])));
+        $this->assertSame($r['sales'][0]['total'], max(array_column($r['sales'], 'total'))); // urut dari terbesar
+
+        // Basis nett: nilai booking dibagi 1,21
+        $nett = app(SegmentReportService::class)->report(CarbonImmutable::parse('2026-03-01'), CarbonImmutable::parse('2026-03-31'));
+        $this->assertEqualsWithDelta(24800000 / 1.21, $nett['total']['total'], 0.01);
     }
 
     public function test_halaman_dan_export_bisa_dibuka_semua_role(): void
@@ -78,10 +90,10 @@ class SegmentReportTest extends TestCase
         $this->booking('Government', 'confirm', [['Deluxe', '2026-03-10', '2026-03-12', 2, 500000]]);
         $viewer = $this->user(Role::Viewer);
 
-        $this->actingAs($viewer)->get(route('segments.index', ['from' => '2026-03', 'to' => '2026-03']))
-            ->assertOk()->assertSee('Report by Segment')->assertSee('Government')->assertSee('Deluxe');
+        $this->actingAs($viewer)->get(route('segments.index', ['from' => '2026-03-01', 'to' => '2026-03-31']))
+            ->assertOk()->assertSee('Report by Segment')->assertSee('Government')->assertSee('Deluxe')->assertSee('Sales Performance');
         $this->actingAs($viewer)->get(route('segments.index', ['from' => 'salah', 'to' => '2020-01']))->assertOk();
-        $this->actingAs($viewer)->get(route('segments.export', ['from' => '2026-01', 'to' => '2026-12']))
-            ->assertOk()->assertDownload('report-segment-2026-01_2026-12.xlsx');
+        $this->actingAs($viewer)->get(route('segments.export', ['from' => '2026-01-01', 'to' => '2026-12-31']))
+            ->assertOk()->assertDownload('report-segment-2026-01-01_2026-12-31-nett.xlsx');
     }
 }

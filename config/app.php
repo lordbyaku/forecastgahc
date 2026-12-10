@@ -107,6 +107,9 @@ return [
     'deploy_hook_key' => env('DEPLOY_HOOK_KEY', ''),
 
     // PIN user "Admin" pertama (hanya dipakai saat belum ada admin). Hapus dari .env setelah login.
+    // Tax & service yang sudah termasuk di rate booking (dipakai pilihan Nett/Gross di dashboard & laporan).
+    'tax_service_rate' => (float) env('TAX_SERVICE_RATE', 0.21),
+
     'seed_admin_pin' => env('SEED_ADMIN_PIN', ''),
 
     'key' => env('APP_KEY'),

@@ -58,26 +58,35 @@
                 Login sebagai<br><span class="font-semibold text-white">{{ $user->name }}</span> · {{ $user->role->label() }}
                 <div class="mt-1 text-[11px] text-[#8a95a1]">v{{ config('app.version') }}</div>
             </div>
-            <div class="relative" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
-                <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true" title="Pilih tema tampilan"
-                        class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
-                    <x-icon name="palette" class="size-5 shrink-0" />
-                    <span x-show="!$store.sidebar.collapsed">Tema: <span x-text="$store.theme.label"></span></span>
-                </button>
-                <div x-show="open" x-cloak x-transition.opacity role="menu" aria-label="Pilih tema"
-                     class="theme-menu absolute bottom-full left-0 z-50 mb-2 w-52 rounded-xl border border-white/15 bg-[#1b2530] p-1.5 shadow-2xl">
-                    <template x-for="t in $store.theme.list" :key="t.id">
-                        <button type="button" role="menuitemradio" :aria-checked="$store.theme.current === t.id"
-                                @click="$store.theme.set(t.id); open = false"
-                                class="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold text-[#e6eaee] hover:bg-white/10"
-                                :class="$store.theme.current === t.id && 'bg-white/10'">
-                            <span class="size-4 shrink-0 rounded-full border border-white/40" :style="`background:${t.swatch}`"></span>
-                            <span class="flex-1" x-text="t.label"></span>
-                            <span x-show="$store.theme.current === t.id" aria-hidden="true">✓</span>
-                        </button>
-                    </template>
+            @can('manage-theme')
+                @php
+                    $themeNow = \App\Models\Setting::theme();
+                    $swatches = ['glass' => 'linear-gradient(135deg,#7c3aed,#ec4899,#f97316)', 'glass-solid' => '#0f5e66', 'classic' => '#f4f7f7'];
+                @endphp
+                <div class="relative" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
+                    <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true" title="Tema tampilan untuk semua pengguna"
+                            class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
+                        <x-icon name="palette" class="size-5 shrink-0" />
+                        <span x-show="!$store.sidebar.collapsed">Tema: {{ \App\Models\Setting::THEMES[$themeNow] }}</span>
+                    </button>
+                    <div x-show="open" x-cloak x-transition.opacity role="menu" aria-label="Pilih tema untuk semua pengguna"
+                         class="theme-menu absolute bottom-full left-0 z-50 mb-2 w-60 rounded-xl border border-white/15 bg-[#1b2530] p-1.5 shadow-2xl">
+                        <div class="px-3 pb-1.5 pt-1 text-[11px] font-semibold text-[#a9b3bd]">Berlaku untuk semua pengguna</div>
+                        @foreach (\App\Models\Setting::THEMES as $value => $label)
+                            <form method="POST" action="{{ route('theme.update') }}">
+                                @csrf @method('PUT')
+                                <input type="hidden" name="theme" value="{{ $value }}">
+                                <button role="menuitemradio" aria-checked="{{ $themeNow === $value ? 'true' : 'false' }}"
+                                        @class(['flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold text-[#e6eaee] hover:bg-white/10', 'bg-white/10' => $themeNow === $value])>
+                                    <span class="size-4 shrink-0 rounded-full border border-white/40" style="background: {{ $swatches[$value] }}"></span>
+                                    <span class="flex-1">{{ $label }}</span>
+                                    @if ($themeNow === $value)<span aria-hidden="true">✓</span>@endif
+                                </button>
+                            </form>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endcan
             <a href="{{ route('profile.pin') }}" title="Ganti PIN" class="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
                 <x-icon name="key" class="size-5 shrink-0" /><span x-show="!$store.sidebar.collapsed">Ganti PIN</span>
             </a>

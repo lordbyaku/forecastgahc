@@ -14,10 +14,11 @@ use App\Models\SetupStyle;
 use App\Models\User;
 use App\Services\AvailabilityService;
 use App\Support\DateRange;
-use Carbon\CarbonImmutable;
+use App\Support\Period;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -29,10 +30,10 @@ class BookingController extends Controller
     {
         $this->authorize('viewAny', Booking::class);
 
-        $period = $request->query('period', now()->format('Y-m'));
-        $month = preg_match('/^\d{4}-\d{2}$/', $period) ? CarbonImmutable::parse($period.'-01') : CarbonImmutable::today()->startOfMonth();
-        $f = $month->toDateString();
-        $t = $month->endOfMonth()->toDateString();
+        // Booking tampil bila ada malam menginap atau acara di rentang tanggal.
+        $period = Period::fromRequest($request);
+        $f = $period->from->toDateString();
+        $t = $period->to->toDateString();
 
         $bookings = Booking::query()
             ->with(['sales', 'segment', 'rooms', 'events.meetingRooms'])
@@ -50,7 +51,8 @@ class BookingController extends Controller
 
         return view('bookings.index', [
             'bookings' => $bookings,
-            'month' => $month,
+            'period' => $period,
+            'statuses' => BookingStatus::cases(),
             'salesList' => User::active()->orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -125,6 +127,54 @@ class BookingController extends Controller
         ]);
 
         return redirect()->route('bookings.show', $booking)->with('status', 'Booking dibatalkan.');
+    }
+
+    /**
+     * Ganti status cepat dari Daftar Forecast tanpa membuka form edit.
+     * Cancel wajib alasan; tentative/confirm tetap dicek bentrok meeting room.
+     */
+    public function quickStatus(Request $request, Booking $booking): RedirectResponse
+    {
+        $this->authorize('update', $booking);
+        if ($booking->status === BookingStatus::Cancel) {
+            return back()->withErrors(['status' => "{$booking->company_name} sudah cancel, status tidak bisa diubah."]);
+        }
+
+        $data = $request->validate([
+            'status' => ['required', Rule::enum(BookingStatus::class)],
+            'cancel_reason' => ['required_if:status,cancel', 'nullable', 'string', 'max:255'],
+        ], ['cancel_reason.required_if' => 'Alasan cancel wajib diisi.']);
+        $status = BookingStatus::from($data['status']);
+
+        if ($status === $booking->status) {
+            return back();
+        }
+
+        if ($status === BookingStatus::Cancel) {
+            $booking->update([
+                'status' => $status, 'cancel_reason' => $data['cancel_reason'],
+                'cancelled_at' => now(), 'updated_by' => $request->user()->id,
+            ]);
+
+            return back()->with('status', "{$booking->company_name} dibatalkan.");
+        }
+
+        $events = $booking->events()->with('meetingRooms:id')->get()->map(fn ($e) => [
+            'event_date' => $e->event_date->toDateString(),
+            'start_time' => substr($e->start_time, 0, 5),
+            'end_time' => substr($e->end_time, 0, 5),
+            'meeting_room_ids' => $e->meetingRooms->pluck('id')->all(),
+        ])->all();
+        try {
+            $this->guardConflicts(['status' => $status->value, 'events' => $events], $booking->id, false);
+        } catch (ValidationException $e) {
+            return back()->withErrors(['status' => "Status {$booking->company_name} tidak bisa diubah ke {$status->label()} karena bentrok meeting room. "
+                .collect($e->errors())->flatten()->unique()->join(' ').' Buka Ubah untuk detailnya.']);
+        }
+
+        $booking->update(['status' => $status, 'updated_by' => $request->user()->id]);
+
+        return back()->with('status', "Status {$booking->company_name} diubah ke {$status->label()}.");
     }
 
     public function destroy(Booking $booking): RedirectResponse

@@ -5,7 +5,7 @@ namespace App\Exports;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Support\DateRange;
-use Carbon\CarbonImmutable;
+use App\Support\Period;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -17,11 +17,11 @@ use Maatwebsite\Excel\Concerns\WithTitle;
  */
 class BookingsExport implements FromArray, ShouldAutoSize, WithHeadings, WithTitle
 {
-    public function __construct(private readonly CarbonImmutable $month, private readonly bool $cancelled = false) {}
+    public function __construct(private readonly Period $period, private readonly bool $cancelled = false) {}
 
     public function title(): string
     {
-        return ($this->cancelled ? 'Cancel ' : '').$this->month->translatedFormat('F Y');
+        return mb_substr(($this->cancelled ? 'Cancel ' : '').str_replace(['/', '\\', '?', '*', '[', ']', ':'], '-', $this->period->label()), 0, 31);
     }
 
     public function headings(): array
@@ -36,8 +36,8 @@ class BookingsExport implements FromArray, ShouldAutoSize, WithHeadings, WithTit
 
     public function array(): array
     {
-        $f = $this->month->toDateString();
-        $t = $this->month->endOfMonth()->toDateString();
+        $f = $this->period->from->toDateString();
+        $t = $this->period->to->toDateString();
 
         $bookings = Booking::query()
             ->with(['sales', 'segment', 'rooms.roomType', 'events.meetingRooms', 'events.functionType', 'events.setupStyle'])

@@ -15,6 +15,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SegmentReportController;
 use App\Http\Controllers\SharedViewController;
 use App\Http\Controllers\ShareLinkController;
+use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TrisnaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -45,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/meeting-room', [AvailabilityController::class, 'index'])->name('availability.index');
     Route::get('/meeting-room/check', [AvailabilityController::class, 'check'])->name('availability.check');
 
+    Route::patch('/bookings/{booking}/status', [BookingController::class, 'quickStatus'])->name('bookings.status');
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
     Route::resource('bookings', BookingController::class);
 
@@ -64,6 +66,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/segment/export', [SegmentReportController::class, 'export'])->name('segments.export');
 
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/kontak', [ReportController::class, 'contacts'])->name('reports.contacts');
+    Route::get('/laporan/kontak/export', [ReportController::class, 'contactsExport'])->name('reports.contacts.export');
     Route::get('/laporan/forecast', [ReportController::class, 'bookings'])->name('reports.bookings');
     Route::get('/laporan/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
 
@@ -82,6 +86,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/riwayat', [ActivityLogController::class, 'index'])->name('logs.index');
 
+    Route::put('/tema', [ThemeController::class, 'update'])->name('theme.update');
     Route::get('/panduan', GuideController::class)->name('guide');
     Route::post('/trisna', [TrisnaController::class, 'ask'])->middleware('throttle:20,1')->name('trisna.ask');
 

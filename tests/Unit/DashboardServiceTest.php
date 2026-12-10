@@ -16,6 +16,7 @@ class DashboardServiceTest extends TestCase
 
     public function test_room_revenue_uses_vhp_actual_then_confirmed_forecast(): void
     {
+        config(['app.tax_service_rate' => 0]); // logika room saja; basis nett/gross diuji terpisah
         $this->seedMaster();
         $sales = $this->user(Role::Sales);
         $type = RoomType::first();

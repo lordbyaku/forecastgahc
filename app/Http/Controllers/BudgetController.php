@@ -6,6 +6,7 @@ use App\Exports\BudgetReportExport;
 use App\Models\Budget;
 use App\Services\DashboardService;
 use App\Support\Format;
+use App\Support\RevenueBasis;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,18 +33,21 @@ class BudgetController extends Controller
     public function index(Request $request): View
     {
         $year = $this->year($request->query('year'));
+        $basis = RevenueBasis::fromRequest($request);
 
         return view('budget.index', [
             'year' => $year,
-            'report' => $this->dashboard->budgetReport($year),
+            'basis' => $basis,
+            'report' => $this->dashboard->budgetReport($year, $basis),
         ]);
     }
 
     public function export(Request $request): BinaryFileResponse
     {
         $year = $this->year($request->query('year'));
+        $basis = RevenueBasis::fromRequest($request);
 
-        return Excel::download(new BudgetReportExport($this->dashboard->budgetReport($year)), "forecast-vs-budget-{$year}.xlsx");
+        return Excel::download(new BudgetReportExport($this->dashboard->budgetReport($year, $basis)), "forecast-vs-budget-{$year}-{$basis}.xlsx");
     }
 
     public function edit(int $year): View

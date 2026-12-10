@@ -7,6 +7,7 @@ use App\Models\BookingEvent;
 use App\Models\BookingRoom;
 use App\Models\Segment;
 use App\Support\DateRange;
+use App\Support\RevenueBasis;
 use Carbon\CarbonImmutable;
 
 /**
@@ -16,13 +17,18 @@ use Carbon\CarbonImmutable;
  * - Banquet : acara confirm di periode (pax x paket rate), dirinci per type of function.
  * - Pipeline: inquiry s/d tentative di periode (belum dihitung ke total).
  * Angka room memakai rate booking, bukan VHP, karena data VHP tidak punya segment.
+ * Sales Performance: angka yang sama dikelompokkan per sales, plus matriks sales × segment.
+ * Basis nett: nilai booking (gross) dibagi (1 + tarif tax & service).
  */
 class SegmentReportService
 {
     public const NO_SEGMENT = 'Tanpa segment';
 
-    public function report(CarbonImmutable $from, CarbonImmutable $to): array
+    public function report(CarbonImmutable $from, CarbonImmutable $to, string $basis = RevenueBasis::NETT): array
     {
+        $factor = RevenueBasis::bookingFactor($basis);
+        $people = [];
+        $matrix = [];
         $segments = [];
         $blank = fn (string $name, int $order) => [
             'name' => $name, 'order' => $order,
@@ -35,23 +41,31 @@ class SegmentReportService
         $segments[0] = $blank(self::NO_SEGMENT, 999);
 
         $rooms = BookingRoom::query()
-            ->with(['booking', 'roomType'])
+            ->with(['booking.sales', 'roomType'])
             ->where(fn ($q) => DateRange::stayOverlaps($q, $from, $to))
             ->whereHas('booking', fn ($q) => $q->where('status', '!=', BookingStatus::Cancel->value))
             ->get();
 
         foreach ($rooms as $row) {
             $key = $row->booking->segment_id && isset($segments[$row->booking->segment_id]) ? $row->booking->segment_id : 0;
-            $value = $row->revenueBetween($from, $to);
+            $value = $row->revenueBetween($from, $to) * $factor;
             if ($value <= 0) {
                 continue;
             }
+            $person = &$this->person($people, $row->booking);
             if ($row->booking->status !== BookingStatus::Confirm) {
                 $segments[$key]['pipeline'] += $value;
+                $person['pipeline'] += $value;
+                unset($person);
 
                 continue;
             }
             $nights = $row->roomNightsBetween($from, $to);
+            $person['room_revenue'] += $value;
+            $person['room_nights'] += $nights;
+            $person['bookings'][$row->booking_id] = true;
+            unset($person);
+            $matrix[$row->booking->sales_id][$key] = ($matrix[$row->booking->sales_id][$key] ?? 0) + $value;
             $seg = &$segments[$key];
             $seg['room_revenue'] += $value;
             $seg['room_nights'] += $nights;
@@ -62,22 +76,30 @@ class SegmentReportService
         }
 
         $events = BookingEvent::query()
-            ->with(['booking', 'functionType'])
+            ->with(['booking.sales', 'functionType'])
             ->where(fn ($q) => DateRange::within($q, 'event_date', $from, $to))
             ->whereHas('booking', fn ($q) => $q->where('status', '!=', BookingStatus::Cancel->value))
             ->get();
 
         foreach ($events as $event) {
             $key = $event->booking->segment_id && isset($segments[$event->booking->segment_id]) ? $event->booking->segment_id : 0;
-            $value = (float) $event->revenue;
+            $value = (float) $event->revenue * $factor;
             if ($value <= 0) {
                 continue; // acara tanpa nilai (mis. room rental belum diisi) tidak dihitung
             }
+            $person = &$this->person($people, $event->booking);
             if ($event->booking->status !== BookingStatus::Confirm) {
                 $segments[$key]['pipeline'] += $value;
+                $person['pipeline'] += $value;
+                unset($person);
 
                 continue;
             }
+            $person['banquet_revenue'] += $value;
+            $person['pax'] += (int) $event->pax;
+            $person['bookings'][$event->booking_id] = true;
+            unset($person);
+            $matrix[$event->booking->sales_id][$key] = ($matrix[$event->booking->sales_id][$key] ?? 0) + $value;
             $seg = &$segments[$key];
             $seg['banquet_revenue'] += $value;
             $seg['pax'] += (int) $event->pax;
@@ -133,7 +155,34 @@ class SegmentReportService
         ];
         $total['arr'] = $total['room_nights'] > 0 ? $total['room_revenue'] / $total['room_nights'] : 0;
 
-        return ['from' => $from, 'to' => $to, 'segments' => $rows, 'total' => $total];
+        // Sales Performance
+        $sales = [];
+        foreach ($people as $id => $p) {
+            $p['total'] = $p['room_revenue'] + $p['banquet_revenue'];
+            $p['bookings'] = count($p['bookings']);
+            $p['share'] = $grand > 0 ? $p['total'] / $grand : 0;
+            $p['by_segment'] = $matrix[$id] ?? [];
+            $sales[] = $p;
+        }
+        usort($sales, fn ($a, $b) => [$b['total'], $b['pipeline']] <=> [$a['total'], $a['pipeline']]);
+        $matrixSegments = array_values(array_filter($rows, fn ($s) => $s['total'] > 0));
+
+        return [
+            'from' => $from, 'to' => $to, 'basis' => $basis,
+            'segments' => $rows, 'total' => $total,
+            'sales' => $sales, 'matrix_segments' => array_map(fn ($s) => ['id' => $s['id'], 'name' => $s['name']], $matrixSegments),
+        ];
+    }
+
+    private function &person(array &$people, $booking): array
+    {
+        $id = (int) $booking->sales_id;
+        $people[$id] ??= [
+            'id' => $id, 'name' => $booking->sales?->name ?? '-',
+            'bookings' => [], 'room_revenue' => 0.0, 'room_nights' => 0, 'banquet_revenue' => 0.0, 'pax' => 0, 'pipeline' => 0.0,
+        ];
+
+        return $people[$id];
     }
 
     private function addSource(array &$seg, string $type, string $name, float $revenue, int $qty): void

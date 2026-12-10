@@ -96,13 +96,13 @@
                     <div class="flex flex-wrap gap-2">
                         @foreach (BookingStatus::options() as $value => $label)
                             @continue($value === 'cancel')
-                            <label class="cursor-pointer">
-                                <input type="radio" name="status" value="{{ $value }}" class="peer sr-only" @checked($statusNow === $value)>
-                                <span class="btn-secondary rounded-full peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40">{{ $label }}</span>
+                            <label class="status-pill status-{{ $value }} cursor-pointer">
+                                <input type="radio" name="status" value="{{ $value }}" class="sr-only" @checked($statusNow === $value)>
+                                <span><svg class="status-pill-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{{ $label }}</span>
                             </label>
                         @endforeach
                     </div>
-                    <p class="mt-2 text-xs text-muted">Untuk cancel, buka detail booking lalu isi alasan cancel.</p>
+                    <p class="mt-2 text-xs text-muted">Status terpilih ditandai warna penuh dan centang. Untuk cancel, buka detail booking lalu isi alasan cancel.</p>
                 </fieldset>
             </section>
 

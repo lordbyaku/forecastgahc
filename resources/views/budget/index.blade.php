@@ -20,6 +20,7 @@
     <div>
         <div class="text-[13px] font-semibold text-muted">Sales &amp; Marketing Department</div>
         <h1 class="mt-1 text-2xl font-extrabold">Forecast vs Budget {{ $year }}</h1>
+        <p class="mt-1 text-xs text-muted">{{ \App\Support\RevenueBasis::label($basis) }}.</p>
     </div>
     <div class="flex flex-wrap items-end gap-2">
         <form method="GET" action="{{ route('budget.index') }}" class="flex items-end gap-2">
@@ -32,7 +33,8 @@
                 </select>
             </div>
         </form>
-        <a href="{{ route('budget.export', ['year' => $year]) }}" class="btn-secondary"><x-icon name="download" class="size-4" />Excel</a>
+        <div><div class="label text-xs">Basis</div><x-basis-toggle :basis="$basis" /></div>
+        <a href="{{ route('budget.export', ['year' => $year, 'basis' => $basis]) }}" class="btn-secondary"><x-icon name="download" class="size-4" />Excel</a>
         @can('manage-master')
             <a href="{{ route('budget.edit', $year) }}" class="btn-primary"><x-icon name="target" class="size-4" />Input budget {{ $year }}</a>
         @endcan
@@ -86,7 +88,7 @@
                     @php $current = $year === now()->year && $m === now()->month; @endphp
                     <tr @class(['border-b border-line/70', 'bg-brand-soft/60' => $current])>
                         <th scope="row" class="py-2 text-left font-semibold">
-                            <a href="{{ route('dashboard', ['period' => sprintf('%d-%02d', $year, $m)]) }}" class="hover:text-brand">{{ $months[$m] }}</a>
+                            <a href="{{ route('dashboard', \App\Support\Period::month($year, $m)->query('start', 'end')) }}" class="hover:text-brand">{{ $months[$m] }}</a>
                             @if ($current)<span class="ml-1 text-[10px] font-bold text-brand">bulan ini</span>@endif
                         </th>
                         <td class="border-l border-line px-2" title="{{ Format::rupiah($r['room_actual']) }}">{{ $money($r['room_actual']) }}</td>

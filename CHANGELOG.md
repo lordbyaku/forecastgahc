@@ -14,6 +14,29 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Ditambahkan (update permintaan tim sales)
+- **Filter tanggal (date to date)** di Dashboard, Daftar Forecast, Revenue VHP, Report by Segment, Laporan &
+  Export, dan Riwayat, dengan tombol cepat Hari ini / Minggu ini / Bulan ini / Bulan lalu / Tahun ini.
+  Link lama dengan `?period=YYYY-MM` tetap berfungsi.
+- **Dashboard per rentang tanggal**: revenue hanya tanggal yang difilter; budget tetap penuh per bulan
+  (rentang lintas bulan = budget semua bulan tersebut dijumlah).
+- **Kartu KPI**: Forecast vs budget (%), nilai budget, dan **Kurang Rp … (…%)** atau **Tercapai, lebih Rp …**.
+- **Basis revenue Nett / Gross** (tax & service 21%, bisa diubah lewat `TAX_SERVICE_RATE`) di Dashboard,
+  Forecast vs Budget, dan Report by Segment. Nett (bawaan): rate booking ÷ 1,21; VHP & budget apa adanya
+  (sudah nett). Gross: rate booking apa adanya; VHP & budget × 1,21. Pilihan diingat selama login.
+- **Daftar Forecast**: tombol **Edit** di setiap baris dan **ganti status cepat** dari label status
+  (cek bentrok tetap jalan untuk Tentative/Confirm; Cancel wajib alasan).
+- **Form booking**: status terpilih ditandai warna penuh per status + centang.
+- **Report Kontak PIC** (Laporan → Kontak PIC): Nama Company, PIC, No. Telepon PIC, segment, sales,
+  jumlah booking, status terakhir; tampilan layar (filter + cari, klik telepon/WA) dan export Excel.
+- **Sales Performance** di Report by Segment: tabel per sales + matriks Sales × Segment, ikut di Excel.
+- **Tema global**: Admin/Manager memilih satu tema untuk semua pengguna (tabel baru `settings`, tercatat di
+  Riwayat). Sales dan Viewer tidak lagi melihat tombol Tema.
+
+### Diubah
+- Angka booking di dashboard/laporan kini bawaannya **Nett** supaya sebanding dengan VHP dan budget
+  (sebelumnya rate booking gross dijumlah langsung dengan VHP nett).
+
 ### Keamanan
 - Riwayat chat Tanya Trisna kini disimpan per pengguna dan dihapus saat logout/login, supaya di komputer
   bersama pengguna berikutnya tidak bisa melihat percakapan pengguna sebelumnya.

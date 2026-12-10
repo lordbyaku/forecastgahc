@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Services\AvailabilityService;
 use App\Services\DashboardService;
+use App\Support\Period;
+use App\Support\RevenueBasis;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -19,30 +21,25 @@ class DashboardController extends Controller
         return view('dashboard.index', $this->data($request) + ['readOnly' => false]);
     }
 
-    /** Data dashboard yang juga dipakai halaman share read-only. */
+    /**
+     * Data dashboard yang juga dipakai halaman share read-only.
+     * Filter revenue memakai `start`/`end` (from/to sudah dipakai grid availability).
+     */
     public function data(Request $request): array
     {
-        [$year, $month] = $this->period($request->query('period'));
+        $period = Period::fromRequest($request, 'start', 'end');
+        $basis = RevenueBasis::fromRequest($request);
         [$from, $to] = $this->availability->range($request->query('from'), $request->query('to'));
 
         return [
-            'year' => $year,
-            'month' => $month,
-            'summary' => $this->dashboard->month($year, $month),
-            'chart' => $this->dashboard->year($year),
+            'period' => $period,
+            'basis' => $basis,
+            'year' => (int) $period->from->year,
+            'summary' => $this->dashboard->summary($period, $basis),
+            'chart' => $this->dashboard->year((int) $period->from->year, $basis),
             'grid' => $this->availability->grid($from, $to),
             'from' => $from,
             'to' => $to,
         ];
-    }
-
-    /** @return array{0:int,1:int} */
-    private function period(?string $period): array
-    {
-        if ($period && preg_match('/^(\d{4})-(\d{2})$/', $period, $m) && (int) $m[2] >= 1 && (int) $m[2] <= 12) {
-            return [(int) $m[1], (int) $m[2]];
-        }
-
-        return [(int) now()->year, (int) now()->month];
     }
 }

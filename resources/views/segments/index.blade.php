@@ -5,14 +5,9 @@
     $segments = $report['segments'];
     $from = $report['from'];
     $to = $report['to'];
-    $periodLabel = $from->isSameMonth($to) ? $from->translatedFormat('F Y') : $from->translatedFormat('M Y').' – '.$to->translatedFormat('M Y');
-    $now = now()->toImmutable();
-    $presets = [
-        'Bulan ini' => [$now->format('Y-m'), $now->format('Y-m')],
-        'Bulan lalu' => [$now->subMonthNoOverflow()->format('Y-m'), $now->subMonthNoOverflow()->format('Y-m')],
-        'Tahun ini' => [$now->format('Y').'-01', $now->format('Y').'-12'],
-        'Tahun lalu' => [($now->year - 1).'-01', ($now->year - 1).'-12'],
-    ];
+    $periodLabel = $period->label();
+    $salesRows = $report['sales'];
+    $matrixSegs = $report['matrix_segments'];
     $withRevenue = array_values(array_filter($segments, fn ($s) => $s['total'] > 0));
     $top = $withRevenue[0] ?? null;
     $chart = [
@@ -26,22 +21,18 @@
 <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
         <div class="text-[13px] font-semibold text-muted">Laporan</div>
-        <h1 class="mt-1 text-2xl font-extrabold">Report by Segment — {{ $periodLabel }}</h1>
-        <p class="mt-1 text-sm text-muted">Dari mana pendapatan tiap segment: kamar (per tipe kamar) dan banquet (per type of function). Hanya booking <b>confirm</b>.</p>
+        <h1 class="mt-1 text-2xl font-extrabold">Report by Segment &amp; Sales — {{ $periodLabel }}</h1>
+        <p class="mt-1 text-sm text-muted">Dari mana pendapatan tiap segment dan tiap sales: kamar (per tipe kamar) dan banquet (per type of function). Hanya booking <b>confirm</b>. {{ \App\Support\RevenueBasis::label($basis) }}.</p>
     </div>
-    <form method="GET" action="{{ route('segments.index') }}" class="flex flex-wrap items-end gap-2">
-        <div><label class="label text-xs" for="from">Dari bulan</label><input class="input" type="month" id="from" name="from" value="{{ $fromMonth }}"></div>
-        <div><label class="label text-xs" for="to">Sampai bulan</label><input class="input" type="month" id="to" name="to" value="{{ $toMonth }}"></div>
+    <a href="{{ route('segments.export', $period->query() + ['basis' => $basis]) }}" class="btn-secondary"><x-icon name="download" class="size-4" />Excel</a>
+</div>
+<form method="GET" action="{{ route('segments.index') }}" class="card mt-4 flex flex-wrap items-end justify-between gap-3 p-4">
+    <x-date-range :period="$period" />
+    <div class="flex flex-wrap items-end gap-3">
         <button class="btn-primary">Tampilkan</button>
-        <a href="{{ route('segments.export', ['from' => $fromMonth, 'to' => $toMonth]) }}" class="btn-secondary"><x-icon name="download" class="size-4" />Excel</a>
-    </form>
-</div>
-<div class="mt-3 flex flex-wrap gap-2">
-    @foreach ($presets as $label => [$pf, $pt])
-        <a href="{{ route('segments.index', ['from' => $pf, 'to' => $pt]) }}"
-           @class(['btn min-h-9 px-3 text-xs', 'border border-brand bg-brand-soft text-brand-dark' => $pf === $fromMonth && $pt === $toMonth, 'btn-secondary' => ! ($pf === $fromMonth && $pt === $toMonth)])>{{ $label }}</a>
-    @endforeach
-</div>
+        <div><div class="label text-xs">Basis revenue</div><x-basis-toggle :basis="$basis" /></div>
+    </div>
+</form>
 
 <div class="mt-5 grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
     <div class="card tilt p-4">
@@ -135,6 +126,78 @@
         </table>
     </div>
     <p class="mt-3 text-xs text-muted">Room revenue di laporan ini dihitung dari rate booking (kamar × malam di periode), karena data VHP tidak memiliki segment. Angkanya bisa berbeda dengan actual VHP di dashboard.</p>
+</section>
+
+<section class="card mt-5 p-5" aria-labelledby="sales-title">
+    <h2 id="sales-title" class="text-base font-bold">Sales Performance</h2>
+    <p class="text-xs text-muted">Pendapatan confirm per sales di periode ini, dan pipeline yang masih dikejar.</p>
+    <div class="mt-3 overflow-x-auto">
+        <table class="table-base min-w-[860px] text-right tabular-nums">
+            <thead>
+                <tr>
+                    <th scope="col" class="!text-left">Sales</th>
+                    <th scope="col" class="!text-right">Booking</th>
+                    <th scope="col" class="!text-right">Room Nights</th>
+                    <th scope="col" class="!text-right">Room Revenue</th>
+                    <th scope="col" class="!text-right">Banquet Revenue</th>
+                    <th scope="col" class="!text-right">Pax</th>
+                    <th scope="col" class="!text-right">Total</th>
+                    <th scope="col" class="w-40 !text-right">% Share</th>
+                    <th scope="col" class="!text-right">Pipeline</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($salesRows as $p)
+                    <tr>
+                        <th scope="row" class="text-left font-bold">{{ $p['name'] }}</th>
+                        <td>{{ $p['bookings'] ?: '–' }}</td>
+                        <td>{{ $p['room_nights'] ? number_format($p['room_nights'], 0, ',', '.') : '–' }}</td>
+                        <td title="{{ Format::rupiah($p['room_revenue']) }}">{{ $p['room_revenue'] ? Format::short($p['room_revenue']) : '–' }}</td>
+                        <td title="{{ Format::rupiah($p['banquet_revenue']) }}">{{ $p['banquet_revenue'] ? Format::short($p['banquet_revenue']) : '–' }}</td>
+                        <td>{{ $p['pax'] ? number_format($p['pax'], 0, ',', '.') : '–' }}</td>
+                        <td class="font-bold" title="{{ Format::rupiah($p['total']) }}">{{ $p['total'] ? Format::short($p['total']) : '–' }}</td>
+                        <td>
+                            <div class="flex items-center justify-end gap-2">
+                                <div class="h-1.5 w-20 overflow-hidden rounded-full bg-[#eef1f4]"><div class="h-1.5 rounded-full bg-brand" style="width: {{ round($p['share'] * 100) }}%"></div></div>
+                                <span class="w-10 font-semibold">{{ Format::percent($p['share']) }}</span>
+                            </div>
+                        </td>
+                        <td class="text-muted">{{ $p['pipeline'] ? Format::short($p['pipeline']) : '–' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="9" class="py-6 text-center text-muted">Belum ada booking di periode ini.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if ($matrixSegs && $salesRows)
+        <h3 class="mt-6 text-sm font-bold">Sales × Segment (pendapatan confirm)</h3>
+        <div class="mt-2 overflow-x-auto">
+            <table class="table-base min-w-[700px] text-right tabular-nums">
+                <thead>
+                    <tr>
+                        <th scope="col" class="!text-left">Sales</th>
+                        @foreach ($matrixSegs as $seg)<th scope="col" class="!text-right">{{ $seg['name'] }}</th>@endforeach
+                        <th scope="col" class="!text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($salesRows as $p)
+                        @continue($p['total'] <= 0)
+                        <tr>
+                            <th scope="row" class="text-left font-bold">{{ $p['name'] }}</th>
+                            @foreach ($matrixSegs as $seg)
+                                @php $v = $p['by_segment'][$seg['id']] ?? 0; @endphp
+                                <td @class(['font-semibold' => $v > 0, 'text-muted' => $v <= 0]) title="{{ Format::rupiah($v) }}">{{ $v > 0 ? Format::short($v) : '–' }}</td>
+                            @endforeach
+                            <td class="font-bold">{{ Format::short($p['total']) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 </section>
 
 <h2 class="mt-7 mb-3 text-lg font-extrabold">Sumber pendapatan tiap segment</h2>

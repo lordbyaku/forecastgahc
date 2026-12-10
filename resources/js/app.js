@@ -24,29 +24,9 @@ Alpine.store('sidebar', {
     },
 });
 
-// Tema tampilan, disimpan di browser. Daftar yang sama dipakai skrip awal di layouts/base.
-export const THEMES = [
-    { id: 'glass', label: 'Glass Gradasi', swatch: 'linear-gradient(135deg,#7c3aed,#ec4899,#f97316)' },
-    { id: 'glass-solid', label: 'Glass Solid', swatch: '#0f5e66' },
-    { id: 'classic', label: 'Klasik', swatch: '#f4f7f7' },
-];
+// Tema tampilan ditentukan server (dipilih Admin/Manager untuk semua pengguna), lihat layouts/base.
 const isGlass = () => (document.documentElement.dataset.theme || '').startsWith('glass');
 const isDarkGlass = () => document.documentElement.dataset.theme === 'glass';
-
-Alpine.store('theme', {
-    list: THEMES,
-    current: document.documentElement.dataset.theme || 'glass',
-    get label() {
-        return (THEMES.find((t) => t.id === this.current) || THEMES[0]).label;
-    },
-    set(id) {
-        if (!THEMES.some((t) => t.id === id)) return;
-        this.current = id;
-        document.documentElement.dataset.theme = id;
-        localStorage.setItem('theme', id);
-        window.dispatchEvent(new CustomEvent('theme-changed', { detail: id }));
-    },
-});
 
 // Efek miring 3D + kilau mengikuti kursor pada kartu .tilt (hanya tema glass, mouse, tanpa reduced-motion).
 const tiltAllowed = () => isGlass()

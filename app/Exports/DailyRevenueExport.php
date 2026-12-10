@@ -4,14 +4,14 @@ namespace App\Exports;
 
 use App\Models\DailyRoomRevenue;
 use App\Support\DateRange;
-use Carbon\CarbonImmutable;
+use App\Support\Period;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class DailyRevenueExport implements FromArray, ShouldAutoSize, WithHeadings
 {
-    public function __construct(private readonly CarbonImmutable $month) {}
+    public function __construct(private readonly Period $period) {}
 
     public function headings(): array
     {
@@ -20,7 +20,7 @@ class DailyRevenueExport implements FromArray, ShouldAutoSize, WithHeadings
 
     public function array(): array
     {
-        return DateRange::within(DailyRoomRevenue::query(), 'business_date', $this->month, $this->month->endOfMonth())
+        return DateRange::within(DailyRoomRevenue::query(), 'business_date', $this->period->from, $this->period->to)
             ->orderBy('business_date')
             ->get()
             ->map(fn ($r) => [

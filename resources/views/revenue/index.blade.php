@@ -11,23 +11,21 @@
 <header class="mb-5 flex flex-wrap items-end justify-between gap-4">
     <div>
         <div class="text-[13px] font-semibold text-muted">Revenue Room (VHP) · Admin &amp; Manager</div>
-        <h1 class="mt-1 text-2xl font-extrabold">Actual Room Revenue — {{ $month->translatedFormat('F Y') }}</h1>
+        <h1 class="mt-1 text-2xl font-extrabold">Actual Room Revenue — {{ $period->label() }}</h1>
     </div>
-    <form method="GET" class="flex items-end gap-2">
-        <div>
-            <label class="label text-xs" for="period">Bulan</label>
-            <input class="input" type="month" id="period" name="period" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()">
-        </div>
-        <a class="btn-secondary" href="{{ route('reports.revenue', ['period' => $month->format('Y-m')]) }}"><x-icon name="download" class="size-4" />Export</a>
-    </form>
+    <a class="btn-secondary" href="{{ route('reports.revenue', $period->query()) }}"><x-icon name="download" class="size-4" />Export</a>
 </header>
+<form method="GET" class="card mb-4 flex flex-wrap items-end gap-3 p-4">
+    <x-date-range :period="$period" />
+    <button class="btn-primary">Tampilkan</button>
+</form>
 
-<section class="mb-4 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4" aria-label="Ringkasan MTD">
-    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">Room revenue MTD</div><div class="mt-1 text-2xl font-extrabold">{{ Format::short($sumRev) }}</div>
-        <div class="text-xs text-muted">@if ($budget && $budget->room_revenue > 0){{ Format::percent($sumRev / (float) $budget->room_revenue) }} dari budget {{ Format::short($budget->room_revenue) }}@else Budget belum diisi @endif</div></div>
-    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">Room sold MTD</div><div class="mt-1 text-2xl font-extrabold">{{ number_format($sumSold, 0, ',', '.') }} RN</div><div class="text-xs text-muted">{{ $rows->count() }} hari terinput</div></div>
-    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">Occupancy MTD</div><div class="mt-1 text-2xl font-extrabold">{{ $sumAvail ? Format::percent($sumSold / $sumAvail, 1) : '-' }}</div><div class="text-xs text-muted">room sold ÷ room available</div></div>
-    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">ARR MTD</div><div class="mt-1 text-2xl font-extrabold">{{ $sumSold ? Format::rupiah($sumRev / $sumSold) : '-' }}</div><div class="text-xs text-muted">revenue ÷ room sold</div></div>
+<section class="mb-4 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4" aria-label="Ringkasan periode">
+    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">Room revenue periode</div><div class="mt-1 text-2xl font-extrabold">{{ Format::short($sumRev) }}</div>
+        <div class="text-xs text-muted">@if ($budgetRoom > 0){{ Format::percent($sumRev / $budgetRoom) }} dari budget {{ Format::short($budgetRoom) }}@else Budget belum diisi @endif</div></div>
+    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">Room sold periode</div><div class="mt-1 text-2xl font-extrabold">{{ number_format($sumSold, 0, ',', '.') }} RN</div><div class="text-xs text-muted">{{ $rows->count() }} hari terinput</div></div>
+    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">Occupancy periode</div><div class="mt-1 text-2xl font-extrabold">{{ $sumAvail ? Format::percent($sumSold / $sumAvail, 1) : '-' }}</div><div class="text-xs text-muted">room sold ÷ room available</div></div>
+    <div class="card p-4"><div class="text-[13px] font-semibold text-muted">ARR periode</div><div class="mt-1 text-2xl font-extrabold">{{ $sumSold ? Format::rupiah($sumRev / $sumSold) : '-' }}</div><div class="text-xs text-muted">revenue ÷ room sold</div></div>
 </section>
 
 <div class="flex flex-wrap items-start gap-5">
@@ -93,7 +91,7 @@
                 <form method="POST" action="{{ route('revenue.import.confirm') }}" class="mt-3 flex gap-2">
                     @csrf
                     <button class="btn-primary">Simpan baris yang OK</button>
-                    <a href="{{ route('revenue.index', ['period' => $month->format('Y-m')]) }}" class="btn-secondary">Batal</a>
+                    <a href="{{ route('revenue.index', $period->query()) }}" class="btn-secondary">Batal</a>
                 </form>
             </section>
         @endif
@@ -117,7 +115,7 @@
                                 </td>
                                 <td class="whitespace-nowrap text-right">
                                     @if (! $r->is_locked)
-                                        <a class="text-xs font-bold" href="{{ route('revenue.index', ['period' => $month->format('Y-m'), 'date' => $r->business_date->toDateString()]) }}">Ubah</a>
+                                        <a class="text-xs font-bold" href="{{ route('revenue.index', $period->query() + ['date' => $r->business_date->toDateString()]) }}">Ubah</a>
                                     @endif
                                     @if (! $r->is_locked || Gate::allows('unlock-revenue'))
                                         <form method="POST" action="{{ route('revenue.lock', $r) }}" class="inline">

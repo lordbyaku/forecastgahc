@@ -7,7 +7,7 @@ use App\Models\Budget;
 use App\Models\DailyRoomRevenue;
 use App\Support\DateRange;
 use App\Support\Format;
-use Carbon\CarbonImmutable;
+use App\Support\Period;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,20 +20,24 @@ class DailyRevenueController extends Controller
     {
         Gate::authorize('manage-revenue');
 
-        $period = $request->query('period', now()->format('Y-m'));
-        $month = preg_match('/^\d{4}-\d{2}$/', $period) ? CarbonImmutable::parse($period.'-01') : CarbonImmutable::today()->startOfMonth();
+        $period = Period::fromRequest($request);
 
         $rows = DailyRoomRevenue::with('creator')
-            ->where(fn ($q) => DateRange::within($q, 'business_date', $month, $month->endOfMonth()))
+            ->where(fn ($q) => DateRange::within($q, 'business_date', $period->from, $period->to))
             ->orderBy('business_date')
             ->get();
 
-        $budget = Budget::where(['year' => $month->year, 'month' => $month->month])->first();
+        // Budget room = jumlah budget penuh tiap bulan yang tercakup.
+        $budgetRoom = (float) Budget::query()->where(function ($q) use ($period) {
+            foreach ($period->months() as [$y, $m]) {
+                $q->orWhere(fn ($w) => $w->where('year', $y)->where('month', $m));
+            }
+        })->sum('room_revenue');
 
         return view('revenue.index', [
-            'month' => $month,
+            'period' => $period,
             'rows' => $rows,
-            'budget' => $budget,
+            'budgetRoom' => $budgetRoom,
             'editing' => $request->filled('date') ? DailyRoomRevenue::whereDate('business_date', $request->query('date'))->first() : null,
             'defaultAvailable' => $rows->last()?->rooms_available ?? DailyRoomRevenue::latest('business_date')->value('rooms_available'),
             'preview' => session('vhp_preview'),
