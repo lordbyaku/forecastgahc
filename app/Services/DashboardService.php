@@ -87,45 +87,103 @@ class DashboardService
         ];
     }
 
-    /** Revenue per bulan dalam setahun: actual VHP + booking confirm, dibanding budget. */
+    /** Revenue per bulan dalam setahun untuk grafik dashboard: actual VHP + booking confirm, dibanding budget. */
     public function year(int $year): array
+    {
+        $months = [];
+        foreach ($this->budgetReport($year)['months'] as $m => $row) {
+            $months[$m] = [
+                'actual' => $row['room_actual'],
+                'forecast' => $row['room_forecast'] + $row['banquet'],
+                'budget' => $row['budget_total'],
+            ];
+        }
+
+        return $months;
+    }
+
+    /**
+     * Laporan Forecast vs Budget 12 bulan, dipisah Room dan Banquet.
+     * Definisi sama dengan dashboard bulanan: room = VHP + confirm setelah tanggal VHP terakhir di bulan itu,
+     * banquet = acara confirm. Pipeline = inquiry s/d tentative (tidak dihitung ke pencapaian).
+     *
+     * @return array{year: int, months: array<int, array<string, float|bool|null>>, total: array<string, float|bool|null>}
+     */
+    public function budgetReport(int $year): array
     {
         $from = CarbonImmutable::create($year, 1, 1);
         $to = CarbonImmutable::create($year, 12, 31);
+        $keys = ['room_actual', 'room_forecast', 'room_pipeline', 'banquet', 'banquet_pipeline', 'budget_room', 'budget_banquet'];
         $months = [];
         for ($m = 1; $m <= 12; $m++) {
-            $months[$m] = ['actual' => 0.0, 'forecast' => 0.0, 'budget' => 0.0];
+            $months[$m] = array_fill_keys($keys, 0.0) + ['has_budget' => false];
         }
 
-        $vhpByMonth = [];
+        $lastVhp = [];
         foreach (DateRange::within(DailyRoomRevenue::query(), 'business_date', $from, $to)->get() as $row) {
             $m = (int) $row->business_date->month;
-            $months[$m]['actual'] += (float) $row->room_revenue;
-            if (! isset($vhpByMonth[$m]) || $row->business_date->gt($vhpByMonth[$m])) {
-                $vhpByMonth[$m] = $row->business_date;
+            $months[$m]['room_actual'] += (float) $row->room_revenue;
+            if (! isset($lastVhp[$m]) || $row->business_date->gt($lastVhp[$m])) {
+                $lastVhp[$m] = $row->business_date;
             }
         }
 
-        foreach ($this->roomRows($from, $to, confirmedOnly: true) as $row) {
-            for ($m = 1; $m <= 12; $m++) {
-                $mFrom = CarbonImmutable::create($year, $m, 1);
-                $mFrom = isset($vhpByMonth[$m]) ? $vhpByMonth[$m]->addDay() : $mFrom;
-                $mTo = CarbonImmutable::create($year, $m, 1)->endOfMonth()->startOfDay();
-                if ($mFrom->lte($mTo)) {
-                    $months[$m]['forecast'] += $row->revenueBetween($mFrom, $mTo);
+        // Jendela forecast per bulan: setelah tanggal VHP terakhir bulan itu, sampai akhir bulan.
+        $windows = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $mStart = CarbonImmutable::create($year, $m, 1);
+            $windows[$m] = [isset($lastVhp[$m]) ? CarbonImmutable::parse($lastVhp[$m])->addDay()->startOfDay() : $mStart, $mStart->endOfMonth()->startOfDay()];
+        }
+
+        foreach ($this->roomRows($from, $to) as $row) {
+            $key = $row->booking->status === BookingStatus::Confirm ? 'room_forecast' : 'room_pipeline';
+            foreach ($windows as $m => [$wFrom, $wTo]) {
+                if ($wFrom->lte($wTo)) {
+                    $months[$m][$key] += $row->revenueBetween($wFrom, $wTo);
                 }
             }
         }
 
-        foreach ($this->eventRows($from, $to, confirmedOnly: true) as $event) {
-            $months[(int) $event->event_date->month]['forecast'] += (float) $event->revenue;
+        foreach ($this->eventRows($from, $to) as $event) {
+            $key = $event->booking->status === BookingStatus::Confirm ? 'banquet' : 'banquet_pipeline';
+            $months[(int) $event->event_date->month][$key] += (float) $event->revenue;
         }
 
         foreach (Budget::where('year', $year)->get() as $budget) {
-            $months[$budget->month]['budget'] = (float) $budget->room_revenue + (float) $budget->banquet_revenue;
+            $months[$budget->month]['budget_room'] = (float) $budget->room_revenue;
+            $months[$budget->month]['budget_banquet'] = (float) $budget->banquet_revenue;
+            $months[$budget->month]['has_budget'] = true;
         }
 
-        return $months;
+        $total = array_fill_keys($keys, 0.0) + ['has_budget' => false];
+        foreach ($months as $m => $row) {
+            foreach ($keys as $k) {
+                $total[$k] += $row[$k];
+            }
+            $total['has_budget'] = $total['has_budget'] || $row['has_budget'];
+            $months[$m] = $this->withVariance($row);
+        }
+
+        return ['year' => $year, 'months' => $months, 'total' => $this->withVariance($total)];
+    }
+
+    /** Menambah total, selisih (variance) dan % pencapaian terhadap budget. */
+    private function withVariance(array $row): array
+    {
+        $pct = fn (float $value, float $budget) => $budget > 0 ? $value / $budget : null;
+
+        $row['room_total'] = $row['room_actual'] + $row['room_forecast'];
+        $row['total'] = $row['room_total'] + $row['banquet'];
+        $row['budget_total'] = $row['budget_room'] + $row['budget_banquet'];
+        $row['pipeline'] = $row['room_pipeline'] + $row['banquet_pipeline'];
+        $row['room_var'] = $row['room_total'] - $row['budget_room'];
+        $row['banquet_var'] = $row['banquet'] - $row['budget_banquet'];
+        $row['total_var'] = $row['total'] - $row['budget_total'];
+        $row['room_pct'] = $pct($row['room_total'], $row['budget_room']);
+        $row['banquet_pct'] = $pct($row['banquet'], $row['budget_banquet']);
+        $row['total_pct'] = $pct($row['total'], $row['budget_total']);
+
+        return $row;
     }
 
     private function kpi(string $label, float $value, ?float $budget): array

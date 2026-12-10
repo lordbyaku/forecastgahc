@@ -37,13 +37,17 @@ class RevenueAndShareTest extends TestCase
         $this->assertTrue($row->is_locked);
     }
 
-    public function test_locked_date_only_changeable_by_admin(): void
+    public function test_locked_date_harus_dibuka_dulu_sebelum_diubah(): void
     {
         $manager = $this->user(Role::Manager);
         $this->actingAs($manager)->post(route('revenue.store'), $this->revenue());
 
-        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['room_revenue' => '1']))->assertSessionHasErrors('business_date');
-        $this->actingAs($this->user(Role::Admin))->post(route('revenue.store'), $this->revenue(['room_revenue' => '70.000.000']))->assertSessionHasNoErrors();
+        // Terkunci: siapa pun harus membuka kunci dulu.
+        $this->actingAs($this->user(Role::Admin))->post(route('revenue.store'), $this->revenue(['room_revenue' => '1']))->assertSessionHasErrors('business_date');
+
+        $this->actingAs($manager)->post(route('revenue.lock', DailyRoomRevenue::first()))->assertRedirect();
+        $this->assertFalse(DailyRoomRevenue::first()->is_locked);
+        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['room_revenue' => '70.000.000']))->assertSessionHasNoErrors();
 
         $this->assertEquals(70000000, (float) DailyRoomRevenue::first()->room_revenue);
     }

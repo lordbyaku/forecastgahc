@@ -116,7 +116,7 @@
                                     @if ($r->is_locked)<span class="badge bg-emerald-50 text-emerald-800">Terkunci</span>@else<span class="badge bg-amber-50 text-amber-800">Draft</span>@endif
                                 </td>
                                 <td class="whitespace-nowrap text-right">
-                                    @if (! $r->is_locked || Gate::allows('unlock-revenue'))
+                                    @if (! $r->is_locked)
                                         <a class="text-xs font-bold" href="{{ route('revenue.index', ['period' => $month->format('Y-m'), 'date' => $r->business_date->toDateString()]) }}">Ubah</a>
                                     @endif
                                     @if (! $r->is_locked || Gate::allows('unlock-revenue'))

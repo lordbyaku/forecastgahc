@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DailyRevenueController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeployHookController;
@@ -50,6 +51,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/revenue/import', [DailyRevenueController::class, 'importPreview'])->name('revenue.import');
     Route::post('/revenue/import/confirm', [DailyRevenueController::class, 'importConfirm'])->name('revenue.import.confirm');
     Route::get('/revenue/template', [DailyRevenueController::class, 'template'])->name('revenue.template');
+
+    Route::get('/budget', [BudgetController::class, 'index'])->name('budget.index');
+    Route::get('/budget/export', [BudgetController::class, 'export'])->name('budget.export');
+    Route::get('/budget/{year}/input', [BudgetController::class, 'edit'])->whereNumber('year')->name('budget.edit');
+    Route::put('/budget/{year}', [BudgetController::class, 'update'])->whereNumber('year')->name('budget.update');
 
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/forecast', [ReportController::class, 'bookings'])->name('reports.bookings');

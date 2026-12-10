@@ -8,6 +8,7 @@
         ['route' => 'bookings.index', 'match' => 'bookings.index|bookings.show|bookings.edit', 'label' => 'Daftar Forecast', 'icon' => 'list', 'show' => true],
         ['route' => 'availability.index', 'match' => 'availability.*', 'label' => 'Meeting Room', 'icon' => 'calendar', 'show' => true],
         ['route' => 'revenue.index', 'match' => 'revenue.*', 'label' => 'Revenue Room (VHP)', 'icon' => 'money', 'show' => Gate::allows('manage-revenue')],
+        ['route' => 'budget.index', 'match' => 'budget.*', 'label' => 'Forecast vs Budget', 'icon' => 'target', 'show' => true],
         ['route' => 'reports.index', 'match' => 'reports.*', 'label' => 'Laporan & Export', 'icon' => 'report', 'show' => true],
         ['route' => 'master.index', 'match' => 'master.*', 'label' => 'Master Data', 'icon' => 'database', 'show' => Gate::allows('manage-master')],
         ['route' => 'users.index', 'match' => 'users.*', 'label' => 'Pengguna', 'icon' => 'users', 'show' => Gate::allows('manage-users')],

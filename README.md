@@ -18,8 +18,9 @@ Alamat produksi: **https://forecast.grandartoshotel.com**
 | Daftar Forecast | filter bulan/status/sales, detail, edit, cancel | semua (edit: pemilik / Manager / Admin) |
 | Meeting Room | grid ruang × tanggal, pilih rentang tanggal | semua |
 | Revenue Room (VHP) | input harian / import, kunci tanggal | Admin, Manager |
+| Forecast vs Budget | tabel 12 bulan Room/Banquet vs budget, variance, export Excel; input budget setahun | semua (input: Admin, Manager) |
 | Laporan & Export | Excel forecast, cancel list, revenue VHP | semua (revenue: Admin, Manager) |
-| Master Data | meeting room, paket, tipe kamar, function, set up, segment, budget | Admin |
+| Master Data | meeting room (termasuk ruang gabungan), paket, tipe kamar, function, set up, segment, budget | Admin, Manager |
 | Pengguna | tambah user, role, reset PIN | Admin |
 | Share Read-only | link tanpa login untuk GM/Owner | Admin, Manager |
 | Riwayat Perubahan | audit log semua perubahan data | Admin, Manager |

@@ -1,6 +1,7 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
 import bookingForm from './booking-form';
+import budgetGrid from './budget-grid';
 
 /** Format angka ke "1.234.567". */
 window.formatNumber = (value) => {
@@ -21,6 +22,7 @@ Alpine.store('sidebar', {
 });
 
 Alpine.data('bookingForm', bookingForm);
+Alpine.data('budgetGrid', budgetGrid);
 
 Alpine.data('revenueChart', (series, categories) => ({
     async init() {

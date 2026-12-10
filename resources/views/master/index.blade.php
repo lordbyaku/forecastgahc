@@ -17,8 +17,12 @@
 @endphp
 
 @section('content')
-<div class="text-[13px] font-semibold text-muted">Pengaturan · hanya Admin</div>
+<div class="text-[13px] font-semibold text-muted">Pengaturan · Admin &amp; Manager</div>
 <h1 class="mt-1 mb-4 text-2xl font-extrabold">Master Data</h1>
+@if ($config['key'] === 'budgets')
+    <p class="mb-4 rounded-lg bg-brand-soft px-3 py-2 text-sm">Lebih cepat isi 12 bulan sekaligus di
+        <a class="font-bold underline" href="{{ route('budget.edit', now()->year) }}">Input Budget setahun</a>.</p>
+@endif
 
 <nav aria-label="Jenis master data" class="mb-5 flex flex-wrap gap-1 border-b border-line">
     @foreach ($tabs as $key => $title)

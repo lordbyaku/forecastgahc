@@ -14,6 +14,22 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Ditambahkan
+- **Forecast vs Budget** (menu baru): tabel 12 bulan per tahun, dipisah Room (actual VHP, forecast,
+  total) dan Banquet, dengan budget, selisih (variance) Rp, % pencapaian, pipeline, dan total setahun.
+  Ada kartu ringkasan setahun, bulan berjalan disorot, dan klik nama bulan membuka dashboard bulan itu.
+- **Export Excel** Forecast vs Budget (angka lengkap, bukan ringkas).
+- **Input budget setahun sekaligus**: 12 bulan × Room/Banquet/F&B Outlet/Other dalam satu layar,
+  total otomatis, tombol "Salin dari tahun lalu", bisa tempel blok sel langsung dari Excel. Mengosongkan
+  satu bulan menghapus budget bulan itu.
+
+### Diubah
+- **Manager kini punya akses seperti Admin**: Master Data, input budget, dan membuka kunci revenue VHP.
+  Yang tetap khusus Admin hanya menu **Pengguna** (tambah user, ubah role, reset PIN).
+- Tanggal revenue VHP yang terkunci harus **dibuka kuncinya dulu** sebelum diubah atau ditimpa
+  import, berlaku untuk semua role, supaya tidak tertimpa tanpa sengaja.
+- Grafik dashboard memakai perhitungan yang sama dengan laporan Forecast vs Budget.
+
 ## [1.1.0] - 2026-12-10
 
 ### Ditambahkan

@@ -23,11 +23,12 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
         Paginator::useTailwind();
 
+        // Manager punya akses yang sama dengan Admin, KECUALI kelola pengguna (tambah user, role, reset PIN).
         Gate::define('write', fn (User $user) => $user->canWrite());
         Gate::define('manage-revenue', fn (User $user) => $user->isManagerOrAdmin());
-        Gate::define('unlock-revenue', fn (User $user) => $user->isAdmin());
+        Gate::define('unlock-revenue', fn (User $user) => $user->isManagerOrAdmin());
         Gate::define('manage-share', fn (User $user) => $user->isManagerOrAdmin());
-        Gate::define('manage-master', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-master', fn (User $user) => $user->isManagerOrAdmin());
         Gate::define('manage-users', fn (User $user) => $user->isAdmin());
         Gate::define('view-logs', fn (User $user) => $user->isManagerOrAdmin());
     }

@@ -55,8 +55,8 @@ class DailyRevenueController extends Controller
         ], ['rooms_sold.lte' => 'Room sold tidak boleh melebihi room available.']);
 
         $existing = DailyRoomRevenue::whereDate('business_date', $data['business_date'])->first();
-        if ($existing?->is_locked && ! Gate::allows('unlock-revenue')) {
-            return back()->withErrors(['business_date' => 'Tanggal ini sudah dikunci. Hanya Admin yang bisa mengubah.'])->withInput();
+        if ($existing?->is_locked) {
+            return back()->withErrors(['business_date' => 'Tanggal ini terkunci. Klik "Buka kunci" di tabel dulu bila memang perlu diubah.'])->withInput();
         }
 
         $row = $existing ?? new DailyRoomRevenue(['business_date' => $data['business_date'], 'created_by' => $request->user()->id]);
@@ -109,7 +109,7 @@ class DailyRevenueController extends Controller
                 continue;
             }
             $existing = DailyRoomRevenue::whereDate('business_date', $row['business_date'])->first();
-            if ($existing?->is_locked && ! Gate::allows('unlock-revenue')) {
+            if ($existing?->is_locked) {
                 $skipped++;
 
                 continue;

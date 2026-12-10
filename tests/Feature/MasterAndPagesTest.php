@@ -46,11 +46,22 @@ class MasterAndPagesTest extends TestCase
         ])->assertSessionHasErrors('month');
     }
 
-    public function test_non_admin_cannot_open_master_or_users(): void
+    public function test_manager_kelola_master_tapi_tidak_bisa_kelola_pengguna(): void
     {
         $manager = $this->user(Role::Manager);
-        $this->actingAs($manager)->get(route('master.index'))->assertForbidden();
+        $this->actingAs($manager)->get(route('master.index'))->assertOk();
+        $this->actingAs($manager)->post(route('master.store', 'segments'), ['name' => 'MICE', 'is_active' => '1'])->assertSessionHasNoErrors();
+
         $this->actingAs($manager)->get(route('users.index'))->assertForbidden();
+        $this->actingAs($manager)->post(route('users.store'), ['name' => 'Baru', 'role' => 'sales', 'pin' => '12345'])->assertForbidden();
+        $this->actingAs($manager)->put(route('users.update', $manager), ['name' => $manager->name, 'role' => 'admin', 'pin' => '99999'])->assertForbidden();
+        $this->assertSame(Role::Manager, $manager->fresh()->role);
+    }
+
+    public function test_sales_dan_viewer_tidak_bisa_buka_master(): void
+    {
+        $this->actingAs($this->user(Role::Sales))->get(route('master.index'))->assertForbidden();
+        $this->actingAs($this->user(Role::Viewer))->get(route('master.index'))->assertForbidden();
     }
 
     public function test_admin_creates_user_with_five_digit_pin(): void
