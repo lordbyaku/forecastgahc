@@ -141,7 +141,6 @@ jobs:
           FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
         run: |
-          set -e
           PORT="${FTP_PORT:-21}"
           if [ "${FTP_PROTOCOL:-ftps}" = "ftp" ]; then
             SSL="set ftp:ssl-allow no;"
@@ -155,19 +154,33 @@ jobs:
           # vendor/ dibandingkan per ukuran file (--ignore-time) supaya tidak upload ulang ribuan file tiap deploy;
           # vendor/composer & vendor/autoload.php selalu diupload karena isinya bisa berubah walau ukurannya sama.
           export LFTP_PASSWORD="$FTP_PASSWORD"
+          # Hosting membatasi jumlah koneksi FTP: pakai sedikit koneksi paralel, timeout panjang,
+          # dan ulangi sampai 4x. Mirror melanjutkan file yang belum terkirim, jadi percobaan ulang cepat.
+          upload() {
           lftp -u "$FTP_USERNAME" --env-password -p "$PORT" "$FTP_SERVER" <<LFTP
           $SSL
           set ftp:passive-mode true
-          set net:timeout 30
-          set net:max-retries 3
-          set net:reconnect-interval-base 5
+          set net:timeout 60
+          set net:max-retries 8
+          set net:reconnect-interval-base 10
+          set net:reconnect-interval-max 60
+          set net:persist-retries 3
           set cmd:fail-exit true
-          mirror --reverse --verbose=1 --parallel=6 --no-perms --ignore-time --exclude-glob composer/ --exclude-glob autoload.php "$SRC/vendor/" "${FTP_SERVER_DIR}vendor/"
-          mirror --reverse --verbose=1 --parallel=4 --no-perms "$SRC/vendor/composer/" "${FTP_SERVER_DIR}vendor/composer/"
+          mirror --reverse --verbose=1 --parallel=3 --no-perms --ignore-time --exclude-glob composer/ --exclude-glob autoload.php "$SRC/vendor/" "${FTP_SERVER_DIR}vendor/"
+          mirror --reverse --verbose=1 --parallel=2 --no-perms "$SRC/vendor/composer/" "${FTP_SERVER_DIR}vendor/composer/"
           put -O "${FTP_SERVER_DIR}vendor/" "$SRC/vendor/autoload.php"
-          mirror --reverse --verbose=1 --parallel=4 --no-perms --exclude-glob vendor/ "$SRC/" "$FTP_SERVER_DIR"
+          mirror --reverse --verbose=1 --parallel=3 --no-perms --exclude-glob vendor/ "$SRC/" "$FTP_SERVER_DIR"
           bye
           LFTP
+          }
+          for attempt in 1 2 3 4; do
+            echo "Upload percobaan ke-$attempt"
+            if upload; then echo "Upload selesai"; exit 0; fi
+            echo "::warning::Upload percobaan ke-$attempt terputus, diulang dalam 30 detik (melanjutkan file yang belum terkirim)"
+            sleep 30
+          done
+          echo "::error::Upload ke cPanel gagal setelah 4 percobaan. Cek FTP_SERVER/USERNAME/PASSWORD, atau tambahkan secret FTP_PROTOCOL=ftp bila TLS bermasalah."
+          exit 1
 
       - name: Jalankan migrasi & cache (deploy hook)
         env:
