@@ -17,6 +17,8 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 ### Diperbaiki
 - Deploy: upload FTP ke cPanel lebih tahan putus (3 koneksi paralel, timeout 60 detik, otomatis
   diulang sampai 4x dan melanjutkan file yang belum terkirim).
+- Deploy: batas waktu job upload dinaikkan dari 30 menjadi 120 menit, karena upload pertama (ribuan file
+  `vendor` lewat FTPS) lebih dari 30 menit. Deploy berikutnya hanya mengirim file yang berubah.
 
 ## [1.2.0] - 2026-12-10
 
