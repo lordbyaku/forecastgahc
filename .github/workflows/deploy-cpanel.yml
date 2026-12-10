@@ -122,12 +122,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/deploy"
           rsync -a ./ "$RUNNER_TEMP/deploy/" \
             --exclude '.git' --exclude '.github' --exclude '.gitignore' --exclude '.gitattributes' \
-            --exclude 'node_modules' --exclude 'tests' --exclude 'sync.bat' --exclude '*.md' \
+            --exclude 'node_modules' --exclude 'tests' --exclude 'sync.bat' --exclude '/*.md' \
             --exclude '.env' --exclude '.env.*' --exclude 'database/*.sqlite' \
             --exclude 'phpunit.xml' --exclude '.editorconfig' \
             --exclude 'storage/logs/*.log' --exclude 'bootstrap/cache/*.php'
           cp .env.example "$RUNNER_TEMP/deploy/.env.example"
           echo "Jumlah file: $(cd "$RUNNER_TEMP/deploy" && find . -type f | wc -l)"
+          # Panduan dipakai halaman Panduan & Tanya Trisna: wajib ikut terupload.
+          test -f "$RUNNER_TEMP/deploy/resources/docs/panduan.md" || { echo "::error::resources/docs/panduan.md tidak ikut"; exit 1; }
 
       - name: Pasang lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null

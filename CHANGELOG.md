@@ -19,6 +19,12 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
   diulang sampai 4x dan melanjutkan file yang belum terkirim).
 - Deploy: batas waktu job upload dinaikkan dari 30 menjadi 120 menit, karena upload pertama (ribuan file
   `vendor` lewat FTPS) lebih dari 30 menit. Deploy berikutnya hanya mengirim file yang berubah.
+- Deploy hook gagal (HTTP 500) di deploy pertama: hook berjalan di grup `web` yang memakai sesi dan
+  throttle di database, padahal tabel `sessions`/`cache` baru dibuat oleh hook itu sendiri. Hook kini
+  didaftarkan di luar grup `web` (tanpa sesi, cookie, CSRF, throttle; tetap dilindungi `DEPLOY_HOOK_KEY`)
+  dan melaporkan langkah yang gagal; detail error hanya di `storage/logs`.
+- Deploy tidak lagi membuang `resources/docs/panduan.md` (aturan exclude `*.md` kini hanya untuk file
+  di folder utama), sehingga halaman Panduan dan Tanya Trisna berfungsi di server.
 
 ## [1.2.0] - 2026-12-10
 

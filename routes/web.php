@@ -7,7 +7,6 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DailyRevenueController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DeployHookController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\ProfileController;
@@ -18,7 +17,6 @@ use App\Http\Controllers\ShareLinkController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TrisnaController;
 use App\Http\Controllers\UserController;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 // Halaman tamu
@@ -33,11 +31,7 @@ Route::get('/share/{token}', [SharedViewController::class, 'show'])
     ->middleware('throttle:60,1')
     ->name('share.show');
 
-// Deploy otomatis (dipanggil GitHub Actions)
-Route::post('/deploy/hook', DeployHookController::class)
-    ->middleware('throttle:5,1')
-    ->withoutMiddleware([ValidateCsrfToken::class])
-    ->name('deploy.hook');
+// Deploy hook didaftarkan di bootstrap/app.php (di luar grup web: tanpa sesi/cache database).
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');

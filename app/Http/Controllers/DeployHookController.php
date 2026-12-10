@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Dipanggil GitHub Actions setelah upload FTP selesai (hosting tanpa SSH).
@@ -31,7 +32,19 @@ class DeployHookController extends Controller
             ['route:cache', []],
             ['view:cache', []],
         ] as [$command, $args]) {
-            Artisan::call($command, $args);
+            try {
+                Artisan::call($command, $args);
+            } catch (Throwable $e) {
+                // Detail (bisa memuat nama database/user) hanya di storage/logs, bukan di log GitHub.
+                Log::error('Deploy hook gagal di langkah '.$command, ['exception' => $e]);
+
+                return response()->json([
+                    'ok' => false,
+                    'failed_step' => $command,
+                    'error' => class_basename($e),
+                    'output' => $output,
+                ], 500);
+            }
             // Output seeder tidak dikirim balik karena bisa memuat PIN admin awal.
             $output[$command] = $command === 'db:seed'
                 ? (User::where('role', Role::Admin)->exists() ? 'done' : 'PERHATIAN: belum ada admin. Isi SEED_ADMIN_PIN (5 digit) di .env lalu deploy ulang.')

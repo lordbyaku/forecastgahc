@@ -7,6 +7,7 @@ use App\Models\MeetingRoom;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class DeployAndSeedTest extends TestCase
@@ -53,6 +54,26 @@ class DeployAndSeedTest extends TestCase
             ->assertOk()
             ->assertJsonPath('ok', true)
             ->assertJsonPath('output.db:seed', fn ($v) => str_contains($v, 'belum ada admin'));
+    }
+
+    public function test_deploy_hook_jalan_walau_tabel_sessions_belum_ada(): void
+    {
+        // Deploy pertama di server: SESSION_DRIVER = database, tabel sessions belum dibuat.
+        config([
+            'app.deploy_hook_key' => str_repeat('k', 40),
+            'app.seed_admin_pin' => '',
+            'session.driver' => 'database',
+            'cache.default' => 'database',
+        ]);
+        Schema::dropIfExists('sessions');
+
+        // Tanpa middleware apa pun (sesi, cookie, CSRF, throttle yang memakai cache database).
+        $this->assertSame([], app('router')->getRoutes()->getByName('deploy.hook')->gatherMiddleware());
+
+        $this->post('/deploy/hook', [], ['X-Deploy-Key' => str_repeat('k', 40)])
+            ->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertCookieMissing(config('session.cookie'));
     }
 
     protected function tearDown(): void
