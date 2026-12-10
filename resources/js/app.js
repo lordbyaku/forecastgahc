@@ -2,6 +2,7 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import bookingForm from './booking-form';
 import budgetGrid from './budget-grid';
+import trisna from './trisna';
 
 /** Format angka ke "1.234.567". */
 window.formatNumber = (value) => {
@@ -21,8 +22,41 @@ Alpine.store('sidebar', {
     },
 });
 
+// Tema tampilan: 'glass' (3D Glass Card) atau 'classic'. Disimpan di browser.
+Alpine.store('theme', {
+    current: document.documentElement.dataset.theme || 'glass',
+    toggle() {
+        this.current = this.current === 'glass' ? 'classic' : 'glass';
+        document.documentElement.dataset.theme = this.current;
+        localStorage.setItem('theme', this.current);
+    },
+});
+
+// Efek miring 3D + kilau mengikuti kursor pada kartu .tilt (hanya tema glass, mouse, tanpa reduced-motion).
+const tiltAllowed = () => document.documentElement.dataset.theme === 'glass'
+    && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
+document.addEventListener('pointermove', (e) => {
+    const card = e.target.closest?.('.tilt, .tilt-soft');
+    if (!card || !tiltAllowed()) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    const max = card.classList.contains('tilt-soft') ? 2 : 7;
+    card.style.setProperty('--ry', `${((x - 0.5) * max * 2).toFixed(2)}deg`);
+    card.style.setProperty('--rx', `${((0.5 - y) * max * 2).toFixed(2)}deg`);
+    card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+});
+document.addEventListener('pointerout', (e) => {
+    const card = e.target.closest?.('.tilt, .tilt-soft');
+    if (card && !card.contains(e.relatedTarget)) {
+        ['--rx', '--ry', '--mx', '--my'].forEach((p) => card.style.removeProperty(p));
+    }
+});
+
 Alpine.data('bookingForm', bookingForm);
 Alpine.data('budgetGrid', budgetGrid);
+Alpine.data('trisna', trisna);
 
 Alpine.data('revenueChart', (series, categories) => ({
     async init() {

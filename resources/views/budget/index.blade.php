@@ -41,7 +41,7 @@
 
 <div class="mt-5 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
     @foreach ($cards as $c)
-        <div class="card p-4">
+        <div class="card tilt p-4">
             <div class="text-xs font-semibold text-muted">{{ $c['label'] }}</div>
             <div class="mt-1 text-2xl font-extrabold">{{ Format::short($c['value']) }}</div>
             @if ($c['budget'] > 0)
@@ -53,7 +53,7 @@
             @endif
         </div>
     @endforeach
-    <div class="card p-4">
+    <div class="card tilt p-4">
         <div class="text-xs font-semibold text-muted">Pipeline (inquiry s/d tentative)</div>
         <div class="mt-1 text-2xl font-extrabold">{{ Format::short($t['pipeline']) }}</div>
         <div class="mt-2 text-xs text-muted">Belum confirm, tidak dihitung ke pencapaian.</div>

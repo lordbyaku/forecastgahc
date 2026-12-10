@@ -40,3 +40,169 @@
 @utility error { @apply mt-1 text-xs font-semibold text-red-700; }
 
 [x-cloak] { display: none !important; }
+
+/* ==========================================================================
+   Panduan pengguna (tipografi artikel)
+   ========================================================================== */
+.guide-content { @apply text-[15px] leading-relaxed text-[#2b3540]; }
+.guide-content h1 { @apply mb-3 text-2xl font-extrabold text-ink; }
+.guide-content h2 { @apply mt-9 mb-3 scroll-mt-6 border-t border-line pt-6 text-xl font-extrabold text-ink; }
+.guide-content h2:first-of-type { @apply mt-6; }
+.guide-content p { @apply my-3; }
+.guide-content ul { @apply my-3 list-disc space-y-1.5 pl-6; }
+.guide-content ol { @apply my-3 list-decimal space-y-1.5 pl-6; }
+.guide-content strong { @apply font-bold text-ink; }
+.guide-content code { @apply rounded-md bg-brand-soft px-1.5 py-0.5 text-[13px] text-brand-dark; }
+.guide-content table { @apply my-4 w-full border-collapse text-sm; }
+.guide-content th { @apply border-b border-line px-3 py-2 text-left text-xs font-bold text-muted; }
+.guide-content td { @apply border-b border-line/60 px-3 py-2 align-top; }
+
+/* ==========================================================================
+   Widget Tanya Trisna (tema Klasik)
+   ========================================================================== */
+.trisna-panel { @apply border border-line bg-white shadow-2xl; }
+.trisna-head { background: linear-gradient(135deg, var(--color-brand), #0b5f7c); color: #fff; }
+.trisna-avatar { background: rgba(255, 255, 255, .18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.trisna-list { background: var(--color-ground); }
+.trisna-msg { @apply max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed; }
+.trisna-user { @apply rounded-br-md bg-brand text-white whitespace-pre-wrap; }
+.trisna-bot { @apply rounded-bl-md border border-line bg-white text-ink; }
+.trisna-bot p { @apply my-1.5 first:mt-0 last:mb-0; }
+.trisna-bot ul { @apply my-1.5 list-disc pl-5; }
+.trisna-bot ol { @apply my-1.5 list-decimal pl-5; }
+.trisna-bot li { @apply my-0.5; }
+.trisna-bot hr { @apply my-2 border-line; }
+.trisna-bot code { @apply rounded bg-brand-soft px-1 text-[12px]; }
+.trisna-error { @apply border-red-200 bg-red-50 text-red-900; }
+.trisna-chip { @apply rounded-full border border-brand/30 bg-white px-3 py-1.5 text-left text-xs font-semibold text-brand-dark hover:bg-brand-soft; }
+.trisna-link { @apply rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-bold text-brand-dark hover:underline; }
+.trisna-form { @apply border-t border-line bg-white; }
+.trisna-input { @apply border border-[#d5dae0] bg-white focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20; }
+.trisna-send, .trisna-fab { background: linear-gradient(135deg, var(--color-brand), #0b5f7c); }
+.trisna-fab { box-shadow: 0 12px 30px -8px rgba(14, 124, 116, .55); transition: transform .2s, box-shadow .2s; }
+.trisna-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -8px rgba(14, 124, 116, .65); }
+.trisna-dot { @apply size-2 rounded-full bg-muted; animation: trisna-bounce 1s infinite ease-in-out; }
+@keyframes trisna-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+/* ==========================================================================
+   Tema "3D Glass Card Glassmorphism"  (html[data-theme="glass"])
+   Kartu kaca tembus pandang + blur, tepi bercahaya, bayangan berlapis,
+   dan efek miring 3D mengikuti kursor pada kartu ber-class .tilt.
+   Ditulis di luar @layer supaya mengalahkan utility Tailwind tanpa !important.
+   ========================================================================== */
+[data-theme='glass'] {
+    --glass-bg: rgba(255, 255, 255, .5);
+    --glass-bg-strong: rgba(255, 255, 255, .78);
+    --glass-border: rgba(255, 255, 255, .72);
+    --glass-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset, 0 -1px 0 rgba(15, 40, 60, .04) inset,
+        0 24px 48px -24px rgba(16, 42, 60, .38), 0 4px 14px -6px rgba(16, 42, 60, .12);
+    --glass-blur: blur(20px) saturate(170%);
+    --color-line: rgba(23, 33, 43, .1);
+    color-scheme: light;
+}
+
+[data-theme='glass'] body {
+    background-color: #dfeaee;
+    background-image:
+        radial-gradient(36rem 36rem at 4% 2%, rgba(14, 124, 116, .55), transparent 62%),
+        radial-gradient(34rem 34rem at 96% 8%, rgba(99, 102, 241, .42), transparent 62%),
+        radial-gradient(38rem 38rem at 82% 96%, rgba(234, 120, 32, .38), transparent 64%),
+        radial-gradient(30rem 30rem at 22% 92%, rgba(34, 168, 214, .4), transparent 62%),
+        radial-gradient(26rem 26rem at 52% 45%, rgba(236, 72, 153, .14), transparent 65%),
+        linear-gradient(160deg, #e3f0f1 0%, #e4e9f6 50%, #f3ebe2 100%);
+    background-attachment: fixed;
+}
+
+/* Kartu kaca */
+[data-theme='glass'] .card {
+    background-color: var(--glass-bg);
+    background-image:
+        radial-gradient(28rem 14rem at var(--mx, 15%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 70%),
+        linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 55%);
+    border: 1px solid var(--glass-border);
+    border-radius: 1.5rem;
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+
+/* Kartu gelap (total estimasi, panel login) menjadi kaca gelap */
+[data-theme='glass'] .bg-sidebar,
+[data-theme='glass'] .card.bg-sidebar {
+    background-color: rgba(14, 28, 38, .74);
+    background-image: linear-gradient(160deg, rgba(14, 124, 116, .35), rgba(14, 28, 38, 0) 55%),
+        radial-gradient(30rem 20rem at 0% 100%, rgba(91, 102, 222, .22), transparent 70%);
+    border-color: rgba(255, 255, 255, .12);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+}
+[data-theme='glass'] aside.bg-sidebar { border-right: 1px solid rgba(255, 255, 255, .1); box-shadow: 12px 0 40px -20px rgba(8, 20, 30, .5); }
+
+/* Efek 3D */
+[data-theme='glass'] .tilt {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+    transform-style: preserve-3d;
+    transition: transform .25s ease, box-shadow .25s ease;
+    will-change: transform;
+}
+[data-theme='glass'] .tilt:hover {
+    --ty: -3px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 34px 60px -26px rgba(16, 42, 60, .48), 0 8px 20px -8px rgba(16, 42, 60, .16);
+}
+[data-theme='glass'] .tilt > * { transform: translateZ(18px); }
+[data-theme='glass'] .tilt-soft {
+    transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .3s ease;
+}
+
+/* Form & tombol */
+[data-theme='glass'] .input,
+[data-theme='glass'] .trisna-input {
+    background-color: rgba(255, 255, 255, .66);
+    border-color: rgba(23, 33, 43, .12);
+    box-shadow: inset 0 1px 2px rgba(16, 42, 60, .06);
+}
+[data-theme='glass'] .input:focus { background-color: rgba(255, 255, 255, .9); }
+[data-theme='glass'] .btn-primary {
+    background-image: linear-gradient(135deg, #10958b, #0b5f7c);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 10px 22px -10px rgba(14, 124, 116, .8);
+}
+[data-theme='glass'] .btn-primary:hover { filter: brightness(1.06); }
+[data-theme='glass'] .btn-secondary {
+    background-color: rgba(255, 255, 255, .6);
+    border-color: rgba(255, 255, 255, .8);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 6px 16px -10px rgba(16, 42, 60, .35);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+[data-theme='glass'] .btn-secondary:hover { background-color: rgba(255, 255, 255, .85); }
+
+/* Permukaan abu-abu (sel kosong availability, track progress) jadi kaca tipis */
+[data-theme='glass'] main .bg-ground { background-color: rgba(255, 255, 255, .42); }
+[data-theme='glass'] main a.bg-ground:hover { background-color: rgba(230, 244, 242, .9); }
+[data-theme='glass'] .table-base td { border-bottom-color: rgba(23, 33, 43, .06); }
+[data-theme='glass'] header.bg-white\/90 { background-color: rgba(255, 255, 255, .6); }
+
+/* Tanya Trisna versi kaca */
+[data-theme='glass'] .trisna-panel {
+    background: rgba(255, 255, 255, .62);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), 0 40px 80px -30px rgba(16, 42, 60, .45);
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    backdrop-filter: blur(26px) saturate(170%);
+}
+[data-theme='glass'] .trisna-list,
+[data-theme='glass'] .trisna-form { background: transparent; }
+[data-theme='glass'] .trisna-bot { background: rgba(255, 255, 255, .72); border-color: rgba(255, 255, 255, .85); box-shadow: 0 4px 14px -8px rgba(16, 42, 60, .3); }
+[data-theme='glass'] .trisna-chip { background: rgba(255, 255, 255, .6); }
+
+/* Browser tanpa backdrop-filter: tetap terbaca */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme='glass'] .card, [data-theme='glass'] .trisna-panel { background-color: rgba(255, 255, 255, .94); }
+    [data-theme='glass'] .bg-sidebar { background-color: #17212b; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme='glass'] .tilt, [data-theme='glass'] .tilt:hover { transform: none; transition: none; }
+    .trisna-dot { animation: none; }
+}

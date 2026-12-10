@@ -15,6 +15,23 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 ## [Unreleased]
 
 ### Ditambahkan
+- **Panduan Pengguna** (menu **Panduan**): seluruh cara pakai per menu, status booking, hak akses tiap
+  role, dan FAQ, dengan daftar isi. Sumbernya satu file `resources/docs/panduan.md`, jadi panduan
+  dan chatbot selalu sama.
+- **Chatbot "Tanya Trisna"** (tombol kanan bawah di semua halaman):
+  - Memakai **Google Gemini** (API gratis) bila `GEMINI_API_KEY` diisi di `.env`. Jawaban berdasarkan
+    panduan, disesuaikan dengan role pengguna, dan bisa melanjutkan percakapan.
+  - Tanpa kunci, saat kuota gratis habis, atau saat Gemini error, Trisna tetap menjawab dengan
+    menampilkan bagian panduan yang paling cocok.
+  - Setiap jawaban memberi tautan ke bagian panduan terkait. Dibatasi 20 pertanyaan/menit per pengguna.
+  - `TRISNA_INCLUDE_DATA=true` (opsional) mengirim ringkasan angka bulan ini dan jadwal meeting room
+    14 hari ke Gemini supaya Trisna bisa menjawab pertanyaan data. Bawaannya mati.
+- **Tema "3D Glass Card Glassmorphism"** (bawaan): latar gradasi warna, kartu kaca tembus pandang
+  dengan blur, tepi bercahaya, bayangan berlapis, dan kartu KPI yang miring 3D serta berkilau mengikuti
+  kursor. Tombol **Tema** di bawah sidebar untuk beralih ke **Klasik** (pilihan diingat browser). Efek
+  gerak otomatis mati bila perangkat meminta "reduced motion".
+
+### Ditambahkan
 - **Forecast vs Budget** (menu baru): tabel 12 bulan per tahun, dipisah Room (actual VHP, forecast,
   total) dan Banquet, dengan budget, selisih (variance) Rp, % pencapaian, pipeline, dan total setahun.
   Ada kartu ringkasan setahun, bulan berjalan disorot, dan klik nama bulan membuka dashboard bulan itu.

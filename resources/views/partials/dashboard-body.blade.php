@@ -12,7 +12,7 @@
 
 <section aria-label="Ringkasan KPI" class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
     @foreach ($summary['kpis'] as $kpi)
-        <div class="card flex flex-col gap-2 p-5">
+        <div class="card tilt flex flex-col gap-2 p-5">
             <div class="text-[13px] font-semibold text-muted">{{ $kpi['label'] }}</div>
             <div class="text-2xl font-extrabold">{{ Format::short($kpi['value']) }}</div>
             @if ($kpi['budget'])

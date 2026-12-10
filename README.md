@@ -24,6 +24,7 @@ Alamat produksi: **https://forecast.grandartoshotel.com**
 | Pengguna | tambah user, role, reset PIN | Admin |
 | Share Read-only | link tanpa login untuk GM/Owner | Admin, Manager |
 | Riwayat Perubahan | audit log semua perubahan data | Admin, Manager |
+| Panduan & Tanya Trisna | panduan pengguna + chatbot (Gemini opsional) | semua |
 
 ## Menjalankan di komputer lokal
 ```bash

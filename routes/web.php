@@ -8,11 +8,13 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DailyRevenueController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeployHookController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SharedViewController;
 use App\Http\Controllers\ShareLinkController;
+use App\Http\Controllers\TrisnaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -75,6 +77,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/share-links/{shareLink}/revoke', [ShareLinkController::class, 'revoke'])->name('share-links.revoke');
 
     Route::get('/riwayat', [ActivityLogController::class, 'index'])->name('logs.index');
+
+    Route::get('/panduan', GuideController::class)->name('guide');
+    Route::post('/trisna', [TrisnaController::class, 'ask'])->middleware('throttle:20,1')->name('trisna.ask');
 
     Route::get('/akun/pin', [ProfileController::class, 'edit'])->name('profile.pin');
     Route::put('/akun/pin', [ProfileController::class, 'updatePin'])->name('profile.pin.update');

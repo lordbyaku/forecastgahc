@@ -13,6 +13,7 @@
         ['route' => 'master.index', 'match' => 'master.*', 'label' => 'Master Data', 'icon' => 'database', 'show' => Gate::allows('manage-master')],
         ['route' => 'users.index', 'match' => 'users.*', 'label' => 'Pengguna', 'icon' => 'users', 'show' => Gate::allows('manage-users')],
         ['route' => 'share-links.index', 'match' => 'share-links.*', 'label' => 'Share Read-only', 'icon' => 'share', 'show' => Gate::allows('manage-share')],
+        ['route' => 'guide', 'match' => 'guide', 'label' => 'Panduan', 'icon' => 'help', 'show' => true],
         ['route' => 'logs.index', 'match' => 'logs.*', 'label' => 'Riwayat Perubahan', 'icon' => 'history', 'show' => Gate::allows('view-logs')],
     ];
 @endphp
@@ -56,6 +57,11 @@
                 Login sebagai<br><span class="font-semibold text-white">{{ $user->name }}</span> · {{ $user->role->label() }}
                 <div class="mt-1 text-[11px] text-[#8a95a1]">v{{ config('app.version') }}</div>
             </div>
+            <button type="button" @click="$store.theme.toggle()" title="Ganti tema tampilan"
+                    class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
+                <x-icon name="palette" class="size-5 shrink-0" />
+                <span x-show="!$store.sidebar.collapsed">Tema: <span x-text="$store.theme.current === 'glass' ? 'Glass 3D' : 'Klasik'"></span></span>
+            </button>
             <a href="{{ route('profile.pin') }}" title="Ganti PIN" class="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#c5cdd5] hover:bg-white/5 hover:text-white">
                 <x-icon name="key" class="size-5 shrink-0" /><span x-show="!$store.sidebar.collapsed">Ganti PIN</span>
             </a>
@@ -89,4 +95,5 @@
         </main>
     </div>
 </div>
+@include('partials.trisna')
 @endsection

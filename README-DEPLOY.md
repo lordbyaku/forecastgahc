@@ -85,6 +85,23 @@ cPanel → **MySQL Databases**:
 - **Pengguna**: buat akun untuk setiap sales (nama + PIN 5 digit), Manager/DOSM, dan Viewer.
 - **Share Read-only**: buat link untuk GM/Owner bila perlu.
 
+## Chatbot Tanya Trisna (opsional)
+Tanpa pengaturan apa pun, Trisna sudah jalan dalam **mode panduan** (mencari jawaban di panduan, tanpa AI).
+Untuk mengaktifkan AI Gemini gratis:
+1. Buka https://aistudio.google.com/apikey, login dengan akun Google kantor, lalu klik **Create API key**.
+2. Tambahkan ke `.env` di server:
+   ```
+   GEMINI_API_KEY=AIza...kunci Anda...
+   GEMINI_MODEL=gemini-2.5-flash
+   TRISNA_INCLUDE_DATA=false
+   ```
+3. Jalankan ulang workflow deploy (Actions → Run workflow) supaya `.env` terbaca.
+
+**Privasi:** pada paket **gratis**, Google dapat memakai isi percakapan untuk meningkatkan produknya.
+Karena itu bawaannya hanya panduan yang dikirim ke Gemini. Isi `TRISNA_INCLUDE_DATA=true` hanya bila
+manajemen setuju ringkasan revenue bulan ini dan jadwal meeting room (nama company) ikut dikirim.
+Kuota gratis terbatas per menit/hari. Bila habis, Trisna otomatis kembali ke mode panduan.
+
 ## Catatan
 - Deploy **tidak** menghapus file di server (`.env`, `storage/logs`, sesi, cache).
 - Deploy dibatalkan otomatis jika tes atau cek gaya kode gagal, sehingga server tetap memakai versi lama.
