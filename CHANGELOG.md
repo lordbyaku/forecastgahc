@@ -26,9 +26,13 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
   - Setiap jawaban memberi tautan ke bagian panduan terkait. Dibatasi 20 pertanyaan/menit per pengguna.
   - `TRISNA_INCLUDE_DATA=true` (opsional) mengirim ringkasan angka bulan ini dan jadwal meeting room
     14 hari ke Gemini supaya Trisna bisa menjawab pertanyaan data. Bawaannya mati.
-- **Tema "3D Glass Card Glassmorphism"** (bawaan): latar gradasi warna, kartu kaca tembus pandang
-  dengan blur, tepi bercahaya, bayangan berlapis, dan kartu KPI yang miring 3D serta berkilau mengikuti
-  kursor. Tombol **Tema** di bawah sidebar untuk beralih ke **Klasik** (pilihan diingat browser). Efek
+- **Report by Segment** (menu baru): pendapatan confirm tiap segment beserta sumbernya (per tipe kamar
+  dan per type of function), room nights, ARR, pax, % share, pipeline, 5 company terbesar, grafik
+  Room vs Banquet dan donat porsi, pilihan rentang bulan, dan export Excel 3 sheet.
+- **Tema "3D Glass Card Glassmorphism"** (bawaan, mengikuti referensi desain): latar gelap dengan cahaya
+  ungu/pink/oranye/biru, kartu kaca (fill putih tembus, blur 40px, border 30%, radius 24px, inner glow,
+  drop shadow) dengan tepi iridescent pelangi, kartu KPI yang miring 3D serta berkilau mengikuti
+  kursor, dan grafik yang ikut berganti warna sesuai tema. Tombol **Tema** di bawah sidebar untuk beralih ke **Klasik** (pilihan diingat browser). Efek
   gerak otomatis mati bila perangkat meminta "reduced motion".
 
 ### Ditambahkan

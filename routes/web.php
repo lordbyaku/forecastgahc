@@ -12,6 +12,7 @@ use App\Http\Controllers\GuideController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SegmentReportController;
 use App\Http\Controllers\SharedViewController;
 use App\Http\Controllers\ShareLinkController;
 use App\Http\Controllers\TrisnaController;
@@ -58,6 +59,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/budget/export', [BudgetController::class, 'export'])->name('budget.export');
     Route::get('/budget/{year}/input', [BudgetController::class, 'edit'])->whereNumber('year')->name('budget.edit');
     Route::put('/budget/{year}', [BudgetController::class, 'update'])->whereNumber('year')->name('budget.update');
+
+    Route::get('/laporan/segment', [SegmentReportController::class, 'index'])->name('segments.index');
+    Route::get('/laporan/segment/export', [SegmentReportController::class, 'export'])->name('segments.export');
 
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/forecast', [ReportController::class, 'bookings'])->name('reports.bookings');

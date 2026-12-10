@@ -86,59 +86,85 @@
 
 /* ==========================================================================
    Tema "3D Glass Card Glassmorphism"  (html[data-theme="glass"])
-   Kartu kaca tembus pandang + blur, tepi bercahaya, bayangan berlapis,
-   dan efek miring 3D mengikuti kursor pada kartu ber-class .tilt.
+   Mengikuti referensi: latar gelap dengan cahaya ungu/pink/oranye/biru, kartu kaca
+   (fill putih ±14%, blur 40px, border putih 30%, radius 24px, inner glow 20px,
+   drop shadow 0 20px 40px hitam 30%) dan tepi iridescent (pelangi).
    Ditulis di luar @layer supaya mengalahkan utility Tailwind tanpa !important.
    ========================================================================== */
 [data-theme='glass'] {
-    --glass-bg: rgba(255, 255, 255, .5);
-    --glass-bg-strong: rgba(255, 255, 255, .78);
-    --glass-border: rgba(255, 255, 255, .72);
-    --glass-shadow: 0 1px 0 rgba(255, 255, 255, .85) inset, 0 -1px 0 rgba(15, 40, 60, .04) inset,
-        0 24px 48px -24px rgba(16, 42, 60, .38), 0 4px 14px -6px rgba(16, 42, 60, .12);
-    --glass-blur: blur(20px) saturate(170%);
-    --color-line: rgba(23, 33, 43, .1);
-    color-scheme: light;
+    color-scheme: dark;
+    --color-ink: #f3f4ff;
+    --color-muted: #b4b9d3;
+    --color-line: rgba(255, 255, 255, .13);
+    --color-ground: rgba(255, 255, 255, .06);
+    --color-brand: #19b3a6;
+    --color-brand-dark: #8ff5ea;
+    --color-brand-soft: rgba(45, 212, 191, .16);
+    --color-accent: #fb923c;
+    --color-sidebar: rgba(12, 12, 34, .5);
+    --glass-fill: linear-gradient(135deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05) 60%, rgba(255, 255, 255, .09));
+    --glass-border: rgba(255, 255, 255, .3);
+    --glass-blur: blur(40px) saturate(170%);
+    --glass-shadow: inset 0 0 20px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .35), 0 20px 40px rgba(0, 0, 0, .3);
+    --iridescent: linear-gradient(135deg, rgba(255, 255, 255, .85), rgba(167, 139, 250, .75) 22%, rgba(244, 114, 182, .7) 45%,
+        rgba(251, 146, 60, .65) 65%, rgba(250, 204, 21, .5) 78%, rgba(96, 165, 250, .8));
 }
 
 [data-theme='glass'] body {
-    background-color: #dfeaee;
+    color: var(--color-ink);
+    background-color: #0a0a1e;
     background-image:
-        radial-gradient(36rem 36rem at 4% 2%, rgba(14, 124, 116, .55), transparent 62%),
-        radial-gradient(34rem 34rem at 96% 8%, rgba(99, 102, 241, .42), transparent 62%),
-        radial-gradient(38rem 38rem at 82% 96%, rgba(234, 120, 32, .38), transparent 64%),
-        radial-gradient(30rem 30rem at 22% 92%, rgba(34, 168, 214, .4), transparent 62%),
-        radial-gradient(26rem 26rem at 52% 45%, rgba(236, 72, 153, .14), transparent 65%),
-        linear-gradient(160deg, #e3f0f1 0%, #e4e9f6 50%, #f3ebe2 100%);
+        radial-gradient(40rem 32rem at 0% 0%, rgba(124, 58, 237, .55), transparent 62%),
+        radial-gradient(36rem 30rem at 100% 8%, rgba(59, 130, 246, .45), transparent 60%),
+        radial-gradient(44rem 34rem at 88% 100%, rgba(249, 115, 22, .42), transparent 62%),
+        radial-gradient(38rem 30rem at 12% 96%, rgba(236, 72, 153, .42), transparent 62%),
+        radial-gradient(30rem 24rem at 50% 50%, rgba(20, 184, 166, .16), transparent 70%),
+        linear-gradient(160deg, #0b0b24, #120a2a 50%, #1a0c22);
     background-attachment: fixed;
 }
 
-/* Kartu kaca */
+/* ---- Kartu kaca dengan tepi iridescent ---- */
 [data-theme='glass'] .card {
-    background-color: var(--glass-bg);
+    color: var(--color-ink);
+    background-color: transparent;
     background-image:
-        radial-gradient(28rem 14rem at var(--mx, 15%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 70%),
-        linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 55%);
+        radial-gradient(26rem 16rem at var(--mx, 12%) var(--my, 0%), rgba(255, 255, 255, .16), transparent 70%),
+        var(--glass-fill);
     border: 1px solid var(--glass-border);
-    border-radius: 1.5rem;
+    border-radius: 24px;
     box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
 }
-
-/* Kartu gelap (total estimasi, panel login) menjadi kaca gelap */
-[data-theme='glass'] .bg-sidebar,
-[data-theme='glass'] .card.bg-sidebar {
-    background-color: rgba(14, 28, 38, .74);
-    background-image: linear-gradient(160deg, rgba(14, 124, 116, .35), rgba(14, 28, 38, 0) 55%),
-        radial-gradient(30rem 20rem at 0% 100%, rgba(91, 102, 222, .22), transparent 70%);
-    border-color: rgba(255, 255, 255, .12);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
+[data-theme='glass'] .card:not([class*='sticky']) { position: relative; }
+[data-theme='glass'] .card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--iridescent);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: .55;
+    pointer-events: none;
+    transition: opacity .3s;
 }
-[data-theme='glass'] aside.bg-sidebar { border-right: 1px solid rgba(255, 255, 255, .1); box-shadow: 12px 0 40px -20px rgba(8, 20, 30, .5); }
+[data-theme='glass'] .card:hover::before { opacity: .85; }
 
-/* Efek 3D */
+/* Panel gelap (total estimasi, panel kiri login) & sidebar */
+[data-theme='glass'] .bg-sidebar {
+    background-color: rgba(12, 12, 34, .45);
+    background-image: linear-gradient(170deg, rgba(124, 58, 237, .22), rgba(12, 12, 34, 0) 45%, rgba(236, 72, 153, .14));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+[data-theme='glass'] aside.bg-sidebar { border-right: 1px solid rgba(255, 255, 255, .12); box-shadow: 18px 0 50px -30px rgba(0, 0, 0, .7); }
+[data-theme='glass'] aside .border-\[\#2c3844\] { border-color: rgba(255, 255, 255, .1); }
+[data-theme='glass'] .card.bg-sidebar { background-image: linear-gradient(150deg, rgba(124, 58, 237, .35), rgba(236, 72, 153, .18) 55%, rgba(249, 115, 22, .2)); }
+
+/* ---- Efek 3D ---- */
 [data-theme='glass'] .tilt {
     transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
     transform-style: preserve-3d;
@@ -146,63 +172,124 @@
     will-change: transform;
 }
 [data-theme='glass'] .tilt:hover {
-    --ty: -3px;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 34px 60px -26px rgba(16, 42, 60, .48), 0 8px 20px -8px rgba(16, 42, 60, .16);
+    --ty: -4px;
+    box-shadow: inset 0 0 24px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .45),
+        0 30px 60px rgba(0, 0, 0, .4), -14px -10px 40px -24px rgba(167, 139, 250, .8), 14px 12px 40px -24px rgba(251, 146, 60, .7);
 }
-[data-theme='glass'] .tilt > * { transform: translateZ(18px); }
+[data-theme='glass'] .tilt > * { transform: translateZ(22px); }
 [data-theme='glass'] .tilt-soft {
     transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform .3s ease;
 }
 
-/* Form & tombol */
+/* ---- Teks & form ---- */
+[data-theme='glass'] .label { color: #d5d9ee; }
 [data-theme='glass'] .input,
 [data-theme='glass'] .trisna-input {
-    background-color: rgba(255, 255, 255, .66);
-    border-color: rgba(23, 33, 43, .12);
-    box-shadow: inset 0 1px 2px rgba(16, 42, 60, .06);
+    color: var(--color-ink);
+    background-color: rgba(255, 255, 255, .07);
+    border-color: rgba(255, 255, 255, .18);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25);
 }
-[data-theme='glass'] .input:focus { background-color: rgba(255, 255, 255, .9); }
+[data-theme='glass'] .input::placeholder, [data-theme='glass'] .trisna-input::placeholder { color: rgba(214, 218, 240, .5); }
+[data-theme='glass'] .input:focus, [data-theme='glass'] .trisna-input:focus {
+    background-color: rgba(255, 255, 255, .12);
+    border-color: rgba(167, 139, 250, .8);
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, .25);
+}
+[data-theme='glass'] select.input option { background: #1b1838; color: #f3f4ff; }
 [data-theme='glass'] .btn-primary {
-    background-image: linear-gradient(135deg, #10958b, #0b5f7c);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 10px 22px -10px rgba(14, 124, 116, .8);
+    color: #fff;
+    background-image: linear-gradient(135deg, #14b8a6, #7c3aed 60%, #db2777);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 10px 26px -10px rgba(124, 58, 237, .9);
 }
-[data-theme='glass'] .btn-primary:hover { filter: brightness(1.06); }
+[data-theme='glass'] .btn-primary:hover { filter: brightness(1.1); }
 [data-theme='glass'] .btn-secondary {
-    background-color: rgba(255, 255, 255, .6);
-    border-color: rgba(255, 255, 255, .8);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 6px 16px -10px rgba(16, 42, 60, .35);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    color: var(--color-ink);
+    background-color: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
 }
-[data-theme='glass'] .btn-secondary:hover { background-color: rgba(255, 255, 255, .85); }
+[data-theme='glass'] .btn-secondary:hover { background-color: rgba(255, 255, 255, .16); }
+[data-theme='glass'] .bg-ink { background-color: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25); }
+[data-theme='glass'] .hover\:bg-black:hover { background-color: rgba(255, 255, 255, .26); }
 
-/* Permukaan abu-abu (sel kosong availability, track progress) jadi kaca tipis */
-[data-theme='glass'] main .bg-ground { background-color: rgba(255, 255, 255, .42); }
-[data-theme='glass'] main a.bg-ground:hover { background-color: rgba(230, 244, 242, .9); }
-[data-theme='glass'] .table-base td { border-bottom-color: rgba(23, 33, 43, .06); }
-[data-theme='glass'] header.bg-white\/90 { background-color: rgba(255, 255, 255, .6); }
+/* ---- Permukaan & tabel ---- */
+[data-theme='glass'] main .bg-white,
+[data-theme='glass'] main .bg-white\/90 { background-color: rgba(255, 255, 255, .08); }
+[data-theme='glass'] header.bg-white\/90 { background-color: rgba(12, 12, 34, .55); border-color: rgba(255, 255, 255, .1); }
+[data-theme='glass'] main a.bg-ground:hover { background-color: rgba(45, 212, 191, .2); }
+[data-theme='glass'] .table-base td { border-bottom-color: rgba(255, 255, 255, .07); }
+[data-theme='glass'] .bg-\[\#f4f7f7\] { background-color: rgba(255, 255, 255, .06); }
+[data-theme='glass'] .text-\[\#3d4752\], [data-theme='glass'] .text-\[\#2b3540\] { color: #d5d9ee; }
 
-/* Tanya Trisna versi kaca */
+/* Progress bar */
+[data-theme='glass'] .bg-\[\#eef1f4\] { background-color: rgba(255, 255, 255, .1); }
+[data-theme='glass'] .rounded-full.bg-brand { background-image: linear-gradient(90deg, #2dd4bf, #a78bfa 70%, #f472b6); box-shadow: 0 0 12px rgba(167, 139, 250, .55); }
+
+/* Grid availability */
+[data-theme='glass'] .bg-brand.text-white { background-image: linear-gradient(135deg, #14b8a6, #0e7c74); box-shadow: 0 6px 16px -8px rgba(20, 184, 166, .8); }
+[data-theme='glass'] .bg-\[\#f6d9b8\] { background-color: rgba(251, 146, 60, .22); }
+[data-theme='glass'] .text-\[\#7a3907\] { color: #fed7aa; }
+[data-theme='glass'] [class*='repeating-linear-gradient'] {
+    background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .1) 0 6px, rgba(255, 255, 255, .03) 6px 12px);
+    border-color: rgba(255, 255, 255, .3);
+}
+[data-theme='glass'] .text-slate-600 { color: #cbd0e6; }
+
+/* Badge & notifikasi: warna lembut transparan */
+[data-theme='glass'] .bg-slate-100 { background-color: rgba(148, 163, 184, .2); }
+[data-theme='glass'] .text-slate-700 { color: #e2e8f0; }
+[data-theme='glass'] .bg-blue-50 { background-color: rgba(96, 165, 250, .2); }
+[data-theme='glass'] .text-blue-800 { color: #bfdbfe; }
+[data-theme='glass'] .bg-amber-50 { background-color: rgba(251, 191, 36, .16); }
+[data-theme='glass'] .text-amber-800, [data-theme='glass'] .text-amber-900 { color: #fde68a; }
+[data-theme='glass'] .bg-emerald-50 { background-color: rgba(52, 211, 153, .16); }
+[data-theme='glass'] .text-emerald-800, [data-theme='glass'] .text-emerald-700 { color: #6ee7b7; }
+[data-theme='glass'] .bg-red-50 { background-color: rgba(248, 113, 113, .16); }
+[data-theme='glass'] .text-red-800, [data-theme='glass'] .text-red-700, [data-theme='glass'] .text-red-900 { color: #fca5a5; }
+[data-theme='glass'] .border-emerald-200, [data-theme='glass'] .border-red-200, [data-theme='glass'] .border-amber-200 { border-color: rgba(255, 255, 255, .15); }
+[data-theme='glass'] .guide-content { color: #d9dcf0; }
+[data-theme='glass'] .guide-content code { color: #8ff5ea; }
+
+/* ---- Tanya Trisna versi kaca ---- */
 [data-theme='glass'] .trisna-panel {
-    background: rgba(255, 255, 255, .62);
+    color: var(--color-ink);
+    background: linear-gradient(160deg, rgba(40, 30, 80, .55), rgba(15, 15, 40, .6));
     border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow), 0 40px 80px -30px rgba(16, 42, 60, .45);
-    -webkit-backdrop-filter: blur(26px) saturate(170%);
-    backdrop-filter: blur(26px) saturate(170%);
+    box-shadow: var(--glass-shadow), 0 40px 80px -30px rgba(0, 0, 0, .7);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
 }
-[data-theme='glass'] .trisna-list,
-[data-theme='glass'] .trisna-form { background: transparent; }
-[data-theme='glass'] .trisna-bot { background: rgba(255, 255, 255, .72); border-color: rgba(255, 255, 255, .85); box-shadow: 0 4px 14px -8px rgba(16, 42, 60, .3); }
-[data-theme='glass'] .trisna-chip { background: rgba(255, 255, 255, .6); }
+[data-theme='glass'] .trisna-head, [data-theme='glass'] .trisna-send, [data-theme='glass'] .trisna-fab {
+    background: linear-gradient(135deg, #14b8a6, #7c3aed 60%, #db2777);
+}
+[data-theme='glass'] .trisna-fab { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 14px 34px -10px rgba(124, 58, 237, .9); }
+[data-theme='glass'] .trisna-list, [data-theme='glass'] .trisna-form { background: transparent; border-color: rgba(255, 255, 255, .1); }
+[data-theme='glass'] .trisna-bot { color: var(--color-ink); background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .16); }
+[data-theme='glass'] .trisna-user { background: linear-gradient(135deg, #0f9d91, #6d28d9); }
+[data-theme='glass'] .trisna-chip { color: #c4b5fd; background: rgba(255, 255, 255, .07); border-color: rgba(167, 139, 250, .4); }
+[data-theme='glass'] .trisna-chip:hover { background: rgba(167, 139, 250, .2); }
+[data-theme='glass'] .trisna-link { color: #8ff5ea; }
 
 /* Browser tanpa backdrop-filter: tetap terbaca */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    [data-theme='glass'] .card, [data-theme='glass'] .trisna-panel { background-color: rgba(255, 255, 255, .94); }
-    [data-theme='glass'] .bg-sidebar { background-color: #17212b; }
+    [data-theme='glass'] .card, [data-theme='glass'] .trisna-panel { background-color: rgba(30, 26, 60, .94); }
+    [data-theme='glass'] .bg-sidebar { background-color: #141230; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     [data-theme='glass'] .tilt, [data-theme='glass'] .tilt:hover { transform: none; transition: none; }
     .trisna-dot { animation: none; }
 }
+
+/* Report by Segment: warna Room vs Banquet */
+.seg-room { background: #0e7c74; }
+.seg-banquet { background: #b4540a; }
+.seg-room-badge { background: var(--color-brand-soft); color: var(--color-brand-dark); }
+.seg-banquet-badge { background: #fdecdc; color: #8a3f06; }
+[data-theme='glass'] .seg-room { background: linear-gradient(90deg, #2dd4bf, #60a5fa); }
+[data-theme='glass'] .seg-banquet { background: linear-gradient(90deg, #a78bfa, #f472b6 60%, #fb923c); }
+[data-theme='glass'] .seg-banquet-badge { background: rgba(244, 114, 182, .18); color: #fbcfe8; }

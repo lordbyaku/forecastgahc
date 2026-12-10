@@ -29,6 +29,7 @@ Alpine.store('theme', {
         this.current = this.current === 'glass' ? 'classic' : 'glass';
         document.documentElement.dataset.theme = this.current;
         localStorage.setItem('theme', this.current);
+        window.dispatchEvent(new CustomEvent('theme-changed', { detail: this.current }));
     },
 });
 
@@ -58,23 +59,80 @@ Alpine.data('bookingForm', bookingForm);
 Alpine.data('budgetGrid', budgetGrid);
 Alpine.data('trisna', trisna);
 
+// Warna grafik menyesuaikan tema (glass = latar gelap).
+window.chartTheme = () => {
+    const glass = document.documentElement.dataset.theme === 'glass';
+    return {
+        chart: { foreColor: glass ? '#c3c8e2' : '#5b6672' },
+        grid: { borderColor: glass ? 'rgba(255,255,255,.08)' : '#eef1f4' },
+        tooltip: { theme: glass ? 'dark' : 'light' },
+        palette: glass ? ['#2dd4bf', '#a78bfa', '#fb923c', '#f472b6', '#60a5fa', '#facc15'] : ['#0e7c74', '#7fc4bd', '#b4540a', '#6366f1', '#db2777', '#ca8a04'],
+    };
+};
+
 Alpine.data('revenueChart', (series, categories) => ({
     async init() {
         // Dimuat terpisah supaya halaman lain tidak ikut berat.
         const { default: ApexCharts } = await import('apexcharts');
+        const t = window.chartTheme();
         const chart = new ApexCharts(this.$el, {
-            chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'inherit' },
+            chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent', foreColor: t.chart.foreColor },
             series,
-            colors: ['#0e7c74', '#7fc4bd', '#b4540a'],
+            colors: t.palette.slice(0, 3),
             plotOptions: { bar: { columnWidth: '55%', borderRadius: 4 } },
             dataLabels: { enabled: false },
             xaxis: { categories },
             yaxis: { labels: { formatter: (v) => (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + ' jt' } },
-            tooltip: { y: { formatter: (v) => 'Rp ' + Math.round(v).toLocaleString('id-ID') } },
+            tooltip: { theme: t.tooltip.theme, y: { formatter: (v) => 'Rp ' + Math.round(v).toLocaleString('id-ID') } },
             legend: { position: 'top', horizontalAlign: 'left' },
-            grid: { borderColor: '#eef1f4' },
+            grid: { borderColor: t.grid.borderColor },
         });
         chart.render();
+        window.addEventListener('theme-changed', () => {
+            const n = window.chartTheme();
+            chart.updateOptions({ chart: { foreColor: n.chart.foreColor }, colors: n.palette.slice(0, 3), grid: n.grid, tooltip: n.tooltip });
+        });
+    },
+}));
+
+// Report by Segment: batang Room vs Banquet & donat porsi.
+const rupiah = (v) => 'Rp ' + Math.round(v).toLocaleString('id-ID');
+const juta = (v) => (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
+const themedChart = (el, build) => import('apexcharts').then(({ default: ApexCharts }) => {
+    const chart = new ApexCharts(el, build(window.chartTheme()));
+    chart.render();
+    window.addEventListener('theme-changed', () => chart.updateOptions(build(window.chartTheme())));
+});
+
+Alpine.data('segmentBars', (data) => ({
+    init() {
+        themedChart(this.$el, (t) => ({
+            chart: { type: 'bar', stacked: true, height: Math.max(220, data.labels.length * 46 + 80), toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent', foreColor: t.chart.foreColor },
+            series: [{ name: 'Room', data: data.room }, { name: 'Banquet', data: data.banquet }],
+            colors: [t.palette[0], t.palette[document.documentElement.dataset.theme === 'glass' ? 3 : 2]],
+            plotOptions: { bar: { horizontal: true, barHeight: '60%', borderRadius: 4 } },
+            dataLabels: { enabled: false },
+            xaxis: { categories: data.labels, labels: { formatter: juta } },
+            tooltip: { theme: t.tooltip.theme, y: { formatter: rupiah } },
+            legend: { position: 'top', horizontalAlign: 'left' },
+            grid: { borderColor: t.grid.borderColor },
+        }));
+    },
+}));
+
+Alpine.data('segmentDonut', (data) => ({
+    init() {
+        themedChart(this.$el, (t) => ({
+            chart: { type: 'donut', height: 300, fontFamily: 'inherit', background: 'transparent', foreColor: t.chart.foreColor },
+            series: data.values,
+            labels: data.labels,
+            colors: t.palette,
+            stroke: { colors: [document.documentElement.dataset.theme === 'glass' ? 'rgba(255,255,255,.25)' : '#fff'] },
+            dataLabels: { formatter: (v) => v.toFixed(0) + '%' },
+            legend: { position: 'bottom' },
+            tooltip: { theme: t.tooltip.theme, y: { formatter: rupiah } },
+            plotOptions: { pie: { donut: { size: '62%', labels: { show: true, total: { show: true, label: 'Total', color: t.chart.foreColor, formatter: (w) => juta(w.globals.seriesTotals.reduce((a, b) => a + b, 0)) } } } } },
+        }));
     },
 }));
 

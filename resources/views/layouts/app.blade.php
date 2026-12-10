@@ -9,6 +9,7 @@
         ['route' => 'availability.index', 'match' => 'availability.*', 'label' => 'Meeting Room', 'icon' => 'calendar', 'show' => true],
         ['route' => 'revenue.index', 'match' => 'revenue.*', 'label' => 'Revenue Room (VHP)', 'icon' => 'money', 'show' => Gate::allows('manage-revenue')],
         ['route' => 'budget.index', 'match' => 'budget.*', 'label' => 'Forecast vs Budget', 'icon' => 'target', 'show' => true],
+        ['route' => 'segments.index', 'match' => 'segments.*', 'label' => 'Report by Segment', 'icon' => 'pie', 'show' => true],
         ['route' => 'reports.index', 'match' => 'reports.*', 'label' => 'Laporan & Export', 'icon' => 'report', 'show' => true],
         ['route' => 'master.index', 'match' => 'master.*', 'label' => 'Master Data', 'icon' => 'database', 'show' => Gate::allows('manage-master')],
         ['route' => 'users.index', 'match' => 'users.*', 'label' => 'Pengguna', 'icon' => 'users', 'show' => Gate::allows('manage-users')],

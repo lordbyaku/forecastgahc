@@ -108,6 +108,20 @@ Hanya Admin dan Manager. Angka room revenue actual diambil dari VHP supaya sama 
   - Mengosongkan semua kolom satu bulan akan menghapus budget bulan itu.
   - Dashboard memakai Budget Room + Banquet. F&B Outlet dan Other disimpan sebagai catatan.
 
+## Report by Segment
+
+Menu **Report by Segment** menunjukkan dari mana pendapatan tiap segment (Corporate, Government, Travel Agent, dan lain-lain). Semua role bisa membuka laporan ini.
+
+- Pilih **Dari bulan** dan **Sampai bulan** (maksimal 24 bulan), atau klik tombol cepat **Bulan ini**, **Bulan lalu**, **Tahun ini**, **Tahun lalu**.
+- Kartu atas: total pendapatan confirm, porsi Room/Banquet, segment terbesar, dan pipeline.
+- Grafik batang membandingkan Room vs Banquet per segment, dan grafik donat menunjukkan porsi tiap segment.
+- Tabel **Ringkasan** berisi jumlah booking, room nights, room revenue, ARR, banquet revenue, pax, total, % share, dan pipeline.
+- Bagian **Sumber pendapatan tiap segment** merinci pendapatan per tipe kamar (Room) dan per type of function (Banquet), lengkap dengan 5 company terbesar.
+- Hanya booking **confirm** yang dihitung ke total. Inquiry s/d tentative tampil sebagai **pipeline**, dan cancel tidak dihitung.
+- Room revenue di laporan ini dihitung dari rate booking (kamar × malam di periode), karena data VHP tidak memiliki segment. Jadi angkanya bisa berbeda dengan actual VHP di dashboard.
+- Booking tanpa segment masuk ke baris **Tanpa segment**. Isi segment di form booking supaya laporan akurat.
+- Klik **Excel** untuk mengunduh 3 sheet: Ringkasan, Sumber Pendapatan, dan Top Company.
+
 ## Laporan dan export Excel
 
 - **Forecast per bulan**: kolom seperti file Excel lama, semua status kecuali cancel.
