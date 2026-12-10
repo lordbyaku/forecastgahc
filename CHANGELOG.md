@@ -14,6 +14,8 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
 ### Ditambahkan (target prorata & panduan rumus)
 - **Kartu KPI saat filter sebagian bulan**: pembanding utama kini **Target periode** (budget dibagi rata per
   hari × jumlah hari di filter, per bulan bila lintas bulan), sehingga kekurangan tidak lagi membengkak.
