@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MeetingRoom;
 use App\Support\Format;
 use App\Support\MasterRegistry;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MasterDataController extends Controller
@@ -29,6 +31,7 @@ class MasterDataController extends Controller
             'items' => $query->get(),
             'tabs' => collect(MasterRegistry::all())->map(fn ($c) => $c['title']),
             'editing' => $request->filled('edit') ? $config['model']::find($request->query('edit')) : null,
+            'allRooms' => $type === 'meeting-rooms' ? MeetingRoom::orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'part_room_ids']) : collect(),
         ]);
     }
 
@@ -87,9 +90,20 @@ class MasterDataController extends Controller
             $rules['month'][] = Rule::unique($table, 'month')->where('year', $request->input('year'))->ignore($item?->getKey());
         }
 
+        if ($config['key'] === 'meeting-rooms') {
+            $rules['part_room_ids.*'] = ['integer', 'distinct', Rule::exists('meeting_rooms', 'id'), Rule::notIn(array_filter([$item?->getKey()]))];
+        }
+
         $data = $request->validate($rules, ['month.unique' => 'Budget untuk bulan & tahun ini sudah ada.'], collect($config['fields'])->map(fn ($f) => $f['label'])->all());
 
+        if ($config['key'] === 'meeting-rooms') {
+            $data['part_room_ids'] = $this->validatedParts($data['part_room_ids'] ?? [], $item);
+        }
+
         foreach ($config['fields'] as $key => $field) {
+            if ($field['type'] === 'rooms') {
+                continue;
+            }
             if ($field['type'] === 'boolean') {
                 $data[$key] = $request->boolean($key);
             } elseif (! array_key_exists($key, $data) || $data[$key] === '') {
@@ -104,5 +118,38 @@ class MasterDataController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * Aturan ruang gabungan, supaya tidak berputar (A berisi B, B berisi A):
+     * ruang bagian tidak boleh berupa ruang gabungan, dan ruang yang sudah menjadi bagian
+     * ruang lain tidak boleh diberi bagian.
+     *
+     * @return list<int>|null
+     */
+    private function validatedParts(array $ids, ?Model $item): ?array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        if (! $ids) {
+            return null;
+        }
+
+        $combined = MeetingRoom::whereIn('id', $ids)->get()->filter->isCombined();
+        if ($combined->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'part_room_ids' => 'Ruang bagian tidak boleh berupa ruang gabungan: '.$combined->pluck('name')->join(', ').'.',
+            ]);
+        }
+        if ($item) {
+            $parent = MeetingRoom::where('id', '!=', $item->getKey())->get()
+                ->first(fn ($r) => in_array($item->getKey(), $r->partIds(), true));
+            if ($parent) {
+                throw ValidationException::withMessages([
+                    'part_room_ids' => "Ruang ini sudah menjadi bagian dari {$parent->name}, jadi tidak bisa diberi ruang bagian.",
+                ]);
+            }
+        }
+
+        return $ids;
     }
 }

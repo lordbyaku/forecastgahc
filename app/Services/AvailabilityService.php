@@ -51,6 +51,8 @@ class AvailabilityService
     public function grid(CarbonImmutable $from, CarbonImmutable $to): array
     {
         $rooms = MeetingRoom::active()->get();
+        $footprints = MeetingRoom::footprints(MeetingRoom::query()->get(['id', 'part_room_ids']));
+        $names = MeetingRoom::query()->pluck('name', 'id');
         $dates = array_map(fn ($d) => CarbonImmutable::parse($d), iterator_to_array(CarbonPeriod::create($from, $to)));
 
         $events = BookingEvent::query()
@@ -62,7 +64,19 @@ class AvailabilityService
 
         $cells = [];
         foreach ($events as $event) {
-            foreach ($event->meetingRooms as $room) {
+            $direct = $event->meetingRooms->pluck('id')->all();
+            $eventFootprint = [];
+            foreach ($direct as $id) {
+                $eventFootprint = array_merge($eventFootprint, $footprints[$id] ?? [$id]);
+            }
+
+            foreach ($rooms as $room) {
+                $isDirect = in_array($room->id, $direct, true);
+                // Ruang ikut terisi bila area fisiknya beririsan: bagian dari ruang gabungan yang dipakai,
+                // atau ruang gabungan yang salah satu bagiannya dipakai.
+                if (! $isDirect && ! array_intersect($footprints[$room->id] ?? [$room->id], $eventFootprint)) {
+                    continue;
+                }
                 $cells[$room->id][$event->event_date->toDateString()][] = [
                     'booking_id' => $event->booking_id,
                     'company' => $event->booking->company_name,
@@ -71,6 +85,8 @@ class AvailabilityService
                     'function' => $event->functionType?->name,
                     'status' => $event->booking->status,
                     'sales' => $event->booking->sales?->name,
+                    // Nama ruang yang benar-benar dibooking, bila ruang ini terisi tidak langsung.
+                    'via' => $isDirect ? null : collect($direct)->map(fn ($id) => $names[$id] ?? null)->filter()->join(', '),
                 ];
             }
         }
@@ -80,6 +96,7 @@ class AvailabilityService
 
     /**
      * Mencari acara lain yang memakai ruang yang sama pada jam yang bertabrakan.
+     * Ruang gabungan ikut dihitung: booking "Jati" bentrok dengan "Jati 1", dan sebaliknya.
      *
      * @param  list<int>  $roomIds
      */
@@ -94,7 +111,7 @@ class AvailabilityService
             ->whereDate('event_date', $date)
             ->where('start_time', '<', $this->normalizeTime($end))
             ->where('end_time', '>', $this->normalizeTime($start))
-            ->whereHas('meetingRooms', fn ($q) => $q->whereIn('meeting_rooms.id', $roomIds))
+            ->whereHas('meetingRooms', fn ($q) => $q->whereIn('meeting_rooms.id', MeetingRoom::overlappingIds($roomIds)))
             ->whereHas('booking', function ($q) use ($exceptBookingId) {
                 $q->where('status', '!=', BookingStatus::Cancel->value);
                 if ($exceptBookingId) {

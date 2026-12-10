@@ -208,9 +208,11 @@
                                     <button type="button" class="btn rounded-xl border text-[13px] font-semibold"
                                             :class="ev.meeting_room_ids.includes({{ $mr->id }}) ? 'border-brand bg-brand-soft text-brand-dark' : 'border-[#d5dae0] bg-white text-ink'"
                                             :aria-pressed="ev.meeting_room_ids.includes({{ $mr->id }}).toString()"
-                                            @click="toggleRoom(ev, {{ $mr->id }}, i)">{{ $mr->name }}</button>
+                                            @if ($mr->isCombined()) title="Gabungan: {{ $meetingRooms->whereIn('id', $mr->partIds())->pluck('name')->join(' + ') }}" @endif
+                                            @click="toggleRoom(ev, {{ $mr->id }}, i)">{{ $mr->name }}@if ($mr->isCombined())<span class="ml-1 text-[10px] font-normal text-muted">({{ $meetingRooms->whereIn('id', $mr->partIds())->pluck('name')->join(' + ') }})</span>@endif</button>
                                 @endforeach
                             </div>
+                            <p class="mt-1 text-xs text-muted">Ruang gabungan otomatis memblokir ruang bagiannya, dan sebaliknya.</p>
                             <template x-for="id in ev.meeting_room_ids" :key="id">
                                 <input type="hidden" :name="`events[${i}][meeting_room_ids][]`" :value="id">
                             </template>

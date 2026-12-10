@@ -14,6 +14,20 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### Ditambahkan
+- **Ruang gabungan**: satu meeting room bisa terdiri dari beberapa ruang bagian
+  (Master Data → Meeting Room → "Terdiri dari"). Susunan bawaan dari file Excel:
+  Jati = Jati 1 + Jati 2, Cemara = Cemara 1 + Cemara 2, Pakis = Pakis 1 + Pakis 2
+  (ruang Jati 1, Jati 2, Cemara 1, Cemara 2, dan Pakis dibuat otomatis).
+- **Cek bentrok ikut ruang gabungan**: booking "Jati" bentrok dengan "Jati 1"/"Jati 2" di jam yang
+  sama, dan sebaliknya. Berlaku di peringatan form dan saat menyimpan.
+- **Availability**: ruang yang terpakai lewat ruang gabungan/bagian tampil berarsir dengan keterangan
+  "via …". Ruang bagian tampil menjorok di bawah ruang gabungannya.
+- Tombol venue di form menampilkan isi ruang gabungan, mis. "Jati (Jati 1 + Jati 2)".
+- Validasi Master Data mencegah susunan berputar: ruang bagian tidak boleh berupa ruang gabungan.
+
 ## [1.0.1] - 2026-12-09
 
 Hasil audit sebelum deploy pertama.
@@ -78,6 +92,7 @@ Hasil audit sebelum deploy pertama.
 - Tes otomatis (PHPUnit) untuk login/PIN, hak akses, bentrok ruang, revenue VHP, share link,
   master data, dan perhitungan dashboard.
 
-[Unreleased]: https://github.com/lordbyaku/forecastgahc/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/lordbyaku/forecastgahc/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lordbyaku/forecastgahc/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/lordbyaku/forecastgahc/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lordbyaku/forecastgahc/releases/tag/v1.0.0

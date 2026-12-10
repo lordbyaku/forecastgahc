@@ -16,7 +16,7 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     // Versi aplikasi, samakan dengan rilis terbaru di CHANGELOG.md.
-    'version' => '1.0.1',
+    'version' => '1.1.0',
 
     /*
     |--------------------------------------------------------------------------

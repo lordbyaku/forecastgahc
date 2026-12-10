@@ -4,12 +4,13 @@
     $item = $editing;
     $fields = $config['fields'];
     $monthNames = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $show = function ($row, $key, $field) use ($monthNames) {
+    $show = function ($row, $key, $field) use ($monthNames, $allRooms) {
         $v = $row->{$key};
         return match (true) {
             $field['type'] === 'boolean' => $v ? 'Ya' : 'Tidak',
             $field['type'] === 'money' => $v === null ? '-' : Format::rupiah($v),
             $key === 'month' => $monthNames[$v] ?? $v,
+            $field['type'] === 'rooms' => $v ? $allRooms->whereIn('id', $v)->pluck('name')->join(' + ') : '-',
             default => $v ?? '-',
         };
     };
@@ -65,7 +66,22 @@
         <h2 class="font-extrabold">{{ $item ? 'Edit' : 'Tambah' }} {{ $config['title'] }}</h2>
         @foreach ($fields as $key => $f)
             @php $value = old($key, $item?->{$key} ?? ($f['type'] === 'boolean' ? true : ($key === 'year' ? now()->year : null))); @endphp
-            @if ($f['type'] === 'boolean')
+            @if ($f['type'] === 'rooms')
+                @php $selected = array_map('intval', (array) ($value ?? [])); @endphp
+                <fieldset>
+                    <legend class="label">{{ $f['label'] }}</legend>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach ($allRooms as $r)
+                            @continue($item && $r->id === $item->id)
+                            <label class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[13px] has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                                <input type="checkbox" name="{{ $key }}[]" value="{{ $r->id }}" class="size-3.5 accent-brand" @checked(in_array($r->id, $selected, true))>{{ $r->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                    @if (! empty($f['help']))<p class="mt-1 text-xs text-muted">{{ $f['help'] }}</p>@endif
+                    @error($key)<p class="error">{{ $message }}</p>@enderror
+                </fieldset>
+            @elseif ($f['type'] === 'boolean')
                 <label class="flex items-center gap-2 text-sm font-semibold">
                     <input type="checkbox" name="{{ $key }}" value="1" class="size-4 accent-brand" @checked($value)>{{ $f['label'] }}
                 </label>

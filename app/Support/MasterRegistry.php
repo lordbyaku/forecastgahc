@@ -14,7 +14,7 @@ use App\Models\SetupStyle;
  * Daftar jenis master data dan field-nya. Satu controller + satu view
  * dipakai untuk semua jenis, jadi menambah master baru cukup di sini.
  *
- * Tipe field: text | number | money | textarea | boolean
+ * Tipe field: text | number | money | textarea | boolean | rooms (pilih beberapa meeting room lain)
  */
 class MasterRegistry
 {
@@ -35,7 +35,9 @@ class MasterRegistry
                     'capacity_classroom' => ['label' => 'Kap. Classroom', 'type' => 'number', 'rules' => ['nullable', 'integer', 'min:0']],
                     'capacity_theater' => ['label' => 'Kap. Theater', 'type' => 'number', 'rules' => ['nullable', 'integer', 'min:0']],
                     'capacity_round_table' => ['label' => 'Kap. Round Table', 'type' => 'number', 'rules' => ['nullable', 'integer', 'min:0']],
-                    'combinable_with' => ['label' => 'Bisa digabung dengan', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:255']],
+                    'part_room_ids' => ['label' => 'Terdiri dari (ruang gabungan)', 'type' => 'rooms', 'rules' => ['nullable', 'array'],
+                        'help' => 'Centang bila ruang ini gabungan dari ruang lain, mis. Jati = Jati 1 + Jati 2. Booking ruang gabungan otomatis memblokir bagiannya, dan sebaliknya.'],
+                    'combinable_with' => ['label' => 'Catatan: bisa digabung dengan', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:255']],
                 ] + $base,
             ],
             'meeting-packages' => [

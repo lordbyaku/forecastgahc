@@ -4,6 +4,7 @@
 --}}
 @php
     $extra = $extra ?? [];
+    $partIds = $grid['rooms']->flatMap(fn ($r) => $r->partIds())->unique()->values()->all();
     $weekStart = $from->startOfWeek();
     $nav = [
         ['label' => '‹ Minggu lalu', 'from' => $weekStart->subWeek(), 'active' => false],
@@ -40,6 +41,7 @@
         <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-brand"></span>Confirm</span>
         <span class="flex items-center gap-1.5"><span class="size-3 rounded border border-dashed border-accent bg-[#f6d9b8]"></span>Tentative</span>
         <span class="flex items-center gap-1.5"><span class="size-3 rounded border border-slate-300 bg-white"></span>Inquiry / Lead</span>
+        <span class="flex items-center gap-1.5"><span class="size-3 rounded border border-dashed border-slate-400 bg-[repeating-linear-gradient(135deg,#eef1f4_0_3px,#e2e7ec_3px_6px)]"></span>Terpakai via ruang gabungan</span>
         <span class="flex items-center gap-1.5"><span class="size-3 rounded bg-ground"></span>Kosong</span>
     </div>
 
@@ -58,7 +60,10 @@
             <tbody>
                 @forelse ($grid['rooms'] as $room)
                     <tr>
-                        <th scope="row" class="text-left text-[13px] font-semibold">{{ $room->name }}</th>
+                        <th scope="row" @class(['text-left text-[13px] font-semibold', 'pl-3 font-medium text-muted' => in_array($room->id, $partIds, true)])>
+                            {{ $room->name }}
+                            @if ($room->isCombined())<div class="text-[10px] font-normal text-muted">gabungan</div>@endif
+                        </th>
                         @foreach ($grid['dates'] as $date)
                             @php $items = $grid['cells'][$room->id][$date->toDateString()] ?? []; @endphp
                             <td class="h-11 align-top">
@@ -71,15 +76,20 @@
                                                     'tentative' => 'border border-dashed border-accent bg-[#f6d9b8] text-[#7a3907]',
                                                     default => 'border border-slate-300 bg-white text-ink',
                                                 };
-                                                $tip = $it['company'].' · '.$it['time'].' · '.$it['pax'].' pax · '.$it['status']->label().($it['sales'] ? ' · '.$it['sales'] : '');
+                                                $via = $it['via'] ?? null;
+                                                if ($via) {
+                                                    // Terisi tidak langsung (lewat ruang gabungan / ruang bagian): tampil lebih samar.
+                                                    $cls = 'border border-dashed border-slate-400 bg-[repeating-linear-gradient(135deg,#eef1f4_0_6px,#e2e7ec_6px_12px)] text-slate-600';
+                                                }
+                                                $tip = $it['company'].' · '.$it['time'].' · '.$it['pax'].' pax · '.$it['status']->label().($it['sales'] ? ' · '.$it['sales'] : '').($via ? ' · dipakai via '.$via : '');
                                             @endphp
                                             @if ($readOnly)
                                                 <div class="rounded-lg px-2 py-1 leading-tight {{ $cls }}" title="{{ $tip }}">
-                                                    <div class="truncate font-bold">{{ $it['company'] }}</div><div class="truncate">{{ $it['time'] }}</div>
+                                                    <div class="truncate font-bold">{{ $it['company'] }}</div><div class="truncate">{{ $via ? 'via '.$via : $it['time'] }}</div>
                                                 </div>
                                             @else
                                                 <a href="{{ route('bookings.show', $it['booking_id']) }}" class="block rounded-lg px-2 py-1 leading-tight {{ $cls }}" title="{{ $tip }}">
-                                                    <div class="truncate font-bold">{{ $it['company'] }}</div><div class="truncate">{{ $it['time'] }}</div>
+                                                    <div class="truncate font-bold">{{ $it['company'] }}</div><div class="truncate">{{ $via ? 'via '.$via : $it['time'] }}</div>
                                                 </a>
                                             @endif
                                         @endforeach

@@ -22,21 +22,15 @@ class MasterDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $rooms = [
-            ['Semanggi Ballroom', 'Jati, Cemara'],
-            ['Jati', 'Semanggi Ballroom'],
-            ['Cemara', 'Pakis 1, Pakis 2'],
-            ['Pakis 1', 'Cemara'],
-            ['Pakis 2', 'Cemara, Palem'],
-            ['Palem', 'Pakis 2'],
-            ['Aloevera', 'Lili Paris'],
-            ['Lili Paris', 'Aloevera'],
-            ['Lembayung', null],
-            ['Limaran Sky Lounge', null],
-            ['Pandan Resto', null],
-        ];
-        foreach (MeetingRoom::exists() ? [] : $rooms as $i => [$name, $combo]) {
-            MeetingRoom::firstOrCreate(['name' => $name], ['combinable_with' => $combo, 'sort_order' => $i + 1]);
+        // Ruang meeting + ruang gabungan (Jati = Jati 1 + Jati 2, dst.). Lihat MeetingRoom::DEFAULT_LAYOUT.
+        if (! MeetingRoom::exists()) {
+            MeetingRoom::applyDefaultLayout();
+            foreach ([
+                'Semanggi Ballroom' => 'Jati, Cemara', 'Cemara' => 'Pakis', 'Pakis 2' => 'Cemara, Palem',
+                'Aloevera' => 'Lili Paris', 'Lili Paris' => 'Aloevera',
+            ] as $name => $combo) {
+                MeetingRoom::where('name', $name)->update(['combinable_with' => $combo]);
+            }
         }
 
         $packages = [
