@@ -357,3 +357,7 @@
 [data-theme^='glass'] .status-pill input:checked + span { background: var(--pill); border-color: rgba(255, 255, 255, .6); color: #fff; }
 [data-theme^='glass'] .status-menu { background-color: rgba(20, 18, 48, .92); }
 [data-theme='glass-solid'] .status-menu { background-color: rgba(6, 50, 56, .95); }
+.kpi-remaining { color: #b42318; }
+.kpi-done { color: #0f6b4a; }
+[data-theme^='glass'] .kpi-remaining { color: #fca5a5; }
+[data-theme^='glass'] .kpi-done { color: #6ee7b7; }

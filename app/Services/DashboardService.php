@@ -30,13 +30,17 @@ class DashboardService
 
     /**
      * Ringkasan dashboard untuk rentang tanggal.
-     * Revenue hanya yang jatuh di rentang; budget = jumlah budget penuh tiap bulan yang tercakup.
+     *
+     * - Revenue: hanya yang jatuh di rentang.
+     * - Budget penuh: jumlah budget penuh tiap bulan yang tercakup.
+     * - Target periode (prorata): budget bulan ÷ jumlah hari bulan itu × jumlah hari rentang di bulan itu.
+     * - Proyeksi: revenue bulan penuh yang tercakup (tgl 1 s/d akhir bulan) dibanding budget penuh;
+     *   sisa = budget penuh − proyeksi.
      */
     public function summary(Period $period, string $basis = RevenueBasis::NETT): array
     {
         $from = $period->from;
         $to = $period->to;
-        $bk = RevenueBasis::bookingFactor($basis);
         $nt = RevenueBasis::nettFactor($basis);
 
         $budgets = Budget::query()
@@ -47,67 +51,96 @@ class DashboardService
             })
             ->get();
 
-        $vhp = DateRange::within(DailyRoomRevenue::query(), 'business_date', $from, $to)->get();
-        $lastVhpDate = $vhp->max('business_date');
-        $roomActual = (float) $vhp->sum('room_revenue') * $nt;
-        $roomSoldActual = (int) $vhp->sum('rooms_sold');
-
-        $forecastFrom = $lastVhpDate ? $lastVhpDate->addDay() : $from;
-        $roomForecast = 0.0;
-        $roomNightsForecast = 0;
-        $roomPipeline = 0.0;
-        if ($forecastFrom->lte($to)) {
-            foreach ($this->roomRows($forecastFrom, $to) as $row) {
-                $value = $row->revenueBetween($forecastFrom, $to) * $bk;
-                if ($row->booking->status === BookingStatus::Confirm) {
-                    $roomForecast += $value;
-                    $roomNightsForecast += $row->roomNightsBetween($forecastFrom, $to);
-                } else {
-                    $roomPipeline += $value;
-                }
+        // Budget penuh & prorata per hari.
+        $budgetFull = ['room' => 0.0, 'banquet' => 0.0];
+        $budgetPro = ['room' => 0.0, 'banquet' => 0.0];
+        foreach ($budgets as $budget) {
+            $mStart = CarbonImmutable::create($budget->year, $budget->month, 1);
+            $mEnd = $mStart->endOfMonth()->startOfDay();
+            $days = (int) $from->max($mStart)->diffInDays($to->min($mEnd)) + 1;
+            $share = max(0, $days) / $mStart->daysInMonth;
+            foreach (['room' => 'room_revenue', 'banquet' => 'banquet_revenue'] as $k => $col) {
+                $value = (float) $budget->{$col} * $nt;
+                $budgetFull[$k] += $value;
+                $budgetPro[$k] += $value * $share;
             }
         }
+        $budgetFull['total'] = $budgetFull['room'] + $budgetFull['banquet'];
+        $budgetPro['total'] = $budgetPro['room'] + $budgetPro['banquet'];
 
-        $banquetConfirm = 0.0;
-        $banquetPipeline = 0.0;
-        foreach ($this->eventRows($from, $to) as $event) {
-            if ($event->booking->status === BookingStatus::Confirm) {
-                $banquetConfirm += (float) $event->revenue * $bk;
-            } else {
-                $banquetPipeline += (float) $event->revenue * $bk;
-            }
-        }
+        $r = $this->revenue($from, $to, $basis);
 
-        $room = $roomActual + $roomForecast;
-        $total = $room + $banquetConfirm;
-        $budgetRoom = (float) $budgets->sum('room_revenue') * $nt;
-        $budgetBanquet = (float) $budgets->sum('banquet_revenue') * $nt;
-        $budgetTotal = $budgetRoom + $budgetBanquet;
+        // Proyeksi bulan penuh (hanya dihitung ulang bila rentang bukan bulan penuh).
+        $monthPeriod = new Period($from->startOfMonth(), $to->endOfMonth()->startOfDay());
+        $isFullMonths = $monthPeriod->equals($period);
+        $p = $isFullMonths ? $r : $this->revenue($monthPeriod->from, $monthPeriod->to, $basis);
 
         return [
             'period' => $period,
+            'month_period' => $monthPeriod,
+            'is_full_months' => $isFullMonths,
             'basis' => $basis,
             'from' => $from,
             'to' => $to,
             'budget_months' => $budgets->count(),
             'months_in_range' => count($period->months()),
-            'last_vhp_date' => $lastVhpDate,
-            'room_actual' => $roomActual,
-            'room_sold_actual' => $roomSoldActual,
-            'room_forecast' => $roomForecast,
-            'room_nights_forecast' => $roomNightsForecast,
-            'room_pipeline' => $roomPipeline,
-            'banquet_confirm' => $banquetConfirm,
-            'banquet_pipeline' => $banquetPipeline,
+            'last_vhp_date' => $r['last_vhp_date'],
+            'room_actual' => $r['room_actual'],
+            'room_sold_actual' => $r['room_sold_actual'],
+            'room_forecast' => $r['room_forecast'],
+            'room_nights_forecast' => $r['room_nights_forecast'],
+            'room_pipeline' => $r['room_pipeline'],
+            'banquet_confirm' => $r['banquet'],
+            'banquet_pipeline' => $r['banquet_pipeline'],
             'kpis' => [
-                $this->kpi('Total Room + Banquet', $total, $budgetTotal),
-                $this->kpi('Room Revenue (VHP + forecast)', $room, $budgetRoom),
-                $this->kpi('Banquet / Catering', $banquetConfirm, $budgetBanquet),
-                $this->kpi('Pipeline (inquiry s/d tentative)', $roomPipeline + $banquetPipeline, null),
+                $this->kpi('Total Room + Banquet', $r['total'], $budgetFull['total'], $budgetPro['total'], $p['total']),
+                $this->kpi('Room Revenue (VHP + forecast)', $r['room'], $budgetFull['room'], $budgetPro['room'], $p['room']),
+                $this->kpi('Banquet / Catering', $r['banquet'], $budgetFull['banquet'], $budgetPro['banquet'], $p['banquet']),
+                $this->kpi('Pipeline (inquiry s/d tentative)', $r['room_pipeline'] + $r['banquet_pipeline'], null),
             ],
-            'per_sales' => $this->perSales($from, $to, $bk),
+            'per_sales' => $this->perSales($from, $to, RevenueBasis::bookingFactor($basis)),
             'status_counts' => $this->statusCounts($from, $to),
         ];
+    }
+
+    /** Revenue room (VHP + forecast confirm setelah VHP terakhir) dan banquet dalam rentang, sesuai basis. */
+    private function revenue(CarbonImmutable $from, CarbonImmutable $to, string $basis): array
+    {
+        $bk = RevenueBasis::bookingFactor($basis);
+        $nt = RevenueBasis::nettFactor($basis);
+
+        $vhp = DateRange::within(DailyRoomRevenue::query(), 'business_date', $from, $to)->get();
+        $lastVhpDate = $vhp->max('business_date');
+        $out = [
+            'last_vhp_date' => $lastVhpDate,
+            'room_actual' => (float) $vhp->sum('room_revenue') * $nt,
+            'room_sold_actual' => (int) $vhp->sum('rooms_sold'),
+            'room_forecast' => 0.0, 'room_nights_forecast' => 0, 'room_pipeline' => 0.0,
+            'banquet' => 0.0, 'banquet_pipeline' => 0.0,
+        ];
+
+        $forecastFrom = $lastVhpDate ? $lastVhpDate->addDay() : $from;
+        if ($forecastFrom->lte($to)) {
+            foreach ($this->roomRows($forecastFrom, $to) as $row) {
+                $value = $row->revenueBetween($forecastFrom, $to) * $bk;
+                if ($row->booking->status === BookingStatus::Confirm) {
+                    $out['room_forecast'] += $value;
+                    $out['room_nights_forecast'] += $row->roomNightsBetween($forecastFrom, $to);
+                } else {
+                    $out['room_pipeline'] += $value;
+                }
+            }
+        }
+
+        foreach ($this->eventRows($from, $to) as $event) {
+            $key = $event->booking->status === BookingStatus::Confirm ? 'banquet' : 'banquet_pipeline';
+            $out[$key] += (float) $event->revenue * $bk;
+        }
+
+        $out['room'] = $out['room_actual'] + $out['room_forecast'];
+        $out['total'] = $out['room'] + $out['banquet'];
+
+        return $out;
     }
 
     /** Revenue per bulan dalam setahun untuk grafik dashboard: actual VHP + booking confirm, dibanding budget. */
@@ -211,16 +244,28 @@ class DashboardService
         return $row;
     }
 
-    /** KPI + selisih ke budget: gap > 0 berarti masih kurang, gap < 0 berarti sudah melampaui. */
-    private function kpi(string $label, float $value, ?float $budget): array
+    /**
+     * KPI + perbandingan budget.
+     * gap > 0 = masih kurang, gap < 0 = sudah melampaui. Versi *_prorata memakai target periode.
+     */
+    private function kpi(string $label, float $value, ?float $budget, ?float $prorata = null, ?float $projection = null): array
     {
+        $ratio = fn (float $a, ?float $b) => $b ? $a / $b : null;
+
         return [
             'label' => $label,
             'value' => $value,
             'budget' => $budget,
-            'ratio' => $budget ? $value / $budget : null,
+            'ratio' => $ratio($value, $budget),
             'gap' => $budget ? $budget - $value : null,
             'gap_ratio' => $budget ? ($budget - $value) / $budget : null,
+            'budget_prorata' => $prorata,
+            'ratio_prorata' => $ratio($value, $prorata),
+            'gap_prorata' => $prorata ? $prorata - $value : null,
+            'gap_prorata_ratio' => $prorata ? ($prorata - $value) / $prorata : null,
+            'projection' => $projection,
+            'projection_ratio' => $projection !== null ? $ratio($projection, $budget) : null,
+            'remaining' => $budget && $projection !== null ? max(0, $budget - $projection) : null,
         ];
     }
 
@@ -262,6 +307,7 @@ class DashboardService
             $name = $event->booking->sales?->name ?? '-';
             $totals[$name] = ($totals[$name] ?? 0) + (float) $event->revenue * $factor;
         }
+        $totals = array_filter($totals, fn ($v) => $v > 0.5); // sales tanpa nilai di periode tidak ditampilkan
         arsort($totals);
 
         return $totals;

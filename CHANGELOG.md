@@ -14,6 +14,19 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Ditambahkan (target prorata & panduan rumus)
+- **Kartu KPI saat filter sebagian bulan**: pembanding utama kini **Target periode** (budget dibagi rata per
+  hari × jumlah hari di filter, per bulan bila lintas bulan), sehingga kekurangan tidak lagi membengkak.
+  Ditambah **Proyeksi** bulan penuh (tgl 1 s/d akhir bulan) vs **Budget penuh** dan **Sisa yang harus dikejar**.
+  Filter bulan penuh tetap membandingkan dengan budget penuh.
+- **Panduan**: bagian baru **Rumus perhitungan** (VHP, dashboard, Nett/Gross, target prorata, proyeksi,
+  sisa, Forecast vs Budget, segment & sales, dengan contoh angka) dan **Tanya Trisna**; dilengkapi detail
+  booking, hapus booking, filter di Revenue VHP & Riwayat, basis di Forecast vs Budget, filter di halaman
+  share, logout otomatis, dan FAQ baru (kekurangan budget, Nett vs Gross, beda segment vs dashboard).
+
+### Diperbaiki
+- Pencapaian per Sales tidak lagi menampilkan sales dengan nilai Rp 0 di periode terpilih.
+
 ### Ditambahkan (update permintaan tim sales)
 - **Filter tanggal (date to date)** di Dashboard, Daftar Forecast, Revenue VHP, Report by Segment, Laporan &
   Export, dan Riwayat, dengan tombol cepat Hari ini / Minggu ini / Bulan ini / Bulan lalu / Tahun ini.

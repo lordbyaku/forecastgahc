@@ -85,6 +85,42 @@ class DateRangeBasisAndQuickStatusTest extends TestCase
         $this->assertEquals(20000000, $one['kpis'][2]['budget']);
     }
 
+    public function test_target_prorata_dan_proyeksi_bulan(): void
+    {
+        config(['app.tax_service_rate' => 0]);
+        Budget::create(['year' => 2026, 'month' => 12, 'room_revenue' => 0, 'banquet_revenue' => 31000000]); // 1 jt per hari
+        $this->booking('confirm', event: ['2026-12-05', 400000]);  // 4 jt, sebelum periode
+        $this->booking('confirm', event: ['2026-12-20', 1000000]); // 10 jt, di periode
+
+        $s = app(DashboardService::class)->summary(new Period(CarbonImmutable::parse('2026-12-10'), CarbonImmutable::parse('2026-12-31')));
+        $k = $s['kpis'][2];
+
+        $this->assertFalse($s['is_full_months']);
+        $this->assertEquals(10000000, $k['value']);
+        $this->assertEquals(31000000, $k['budget']);                       // budget penuh
+        $this->assertEqualsWithDelta(22000000, $k['budget_prorata'], 0.01); // 22 dari 31 hari
+        $this->assertEqualsWithDelta(12000000, $k['gap_prorata'], 0.01);
+        $this->assertEqualsWithDelta(10 / 22, $k['ratio_prorata'], 0.0001);
+        $this->assertEquals(14000000, $k['projection']);                   // 1–31 Des
+        $this->assertEqualsWithDelta(14 / 31, $k['projection_ratio'], 0.0001);
+        $this->assertEquals(17000000, $k['remaining']);
+
+        // Lintas bulan: prorata per bulan sesuai hari masing-masing
+        Budget::create(['year' => 2027, 'month' => 1, 'room_revenue' => 0, 'banquet_revenue' => 62000000]); // 2 jt per hari
+        $x = app(DashboardService::class)->summary(new Period(CarbonImmutable::parse('2026-12-30'), CarbonImmutable::parse('2027-01-02')));
+        $this->assertEqualsWithDelta(2 * 1000000 + 2 * 2000000, $x['kpis'][2]['budget_prorata'], 0.01);
+        $this->assertEquals(93000000, $x['kpis'][2]['budget']);
+
+        // Bulan penuh: target = budget penuh, proyeksi = nilai itu sendiri
+        $full = app(DashboardService::class)->summary(Period::month(2026, 12));
+        $this->assertTrue($full['is_full_months']);
+        $this->assertEquals($full['kpis'][2]['budget'], $full['kpis'][2]['budget_prorata']);
+        $this->assertEquals(14000000, $full['kpis'][2]['projection']);
+
+        $this->actingAs($this->user(Role::Admin))->get(route('dashboard', ['start' => '2026-12-10', 'end' => '2026-12-31']))
+            ->assertOk()->assertSee('Target periode (22/31 hari)')->assertSee('Proyeksi Des 2026')->assertSee('Sisa yang harus dikejar');
+    }
+
     public function test_basis_nett_dan_gross(): void
     {
         DailyRoomRevenue::create(['business_date' => '2026-12-01', 'rooms_available' => 100, 'rooms_sold' => 10, 'room_revenue' => 1000000]);
@@ -113,7 +149,7 @@ class DateRangeBasisAndQuickStatusTest extends TestCase
         $this->booking('confirm', ['company_name' => 'PT Luar'], event: ['2026-11-15', 100000]);
 
         $this->actingAs($admin)->get(route('dashboard', ['start' => '2026-12-10', 'end' => '2026-12-20', 'basis' => 'gross']))
-            ->assertOk()->assertSee('10–20 Desember 2026')->assertSee('Gross (termasuk tax &amp; service 21%)', false)->assertSee('Forecast vs budget');
+            ->assertOk()->assertSee('10–20 Desember 2026')->assertSee('Gross (termasuk tax &amp; service 21%)', false)->assertSee('Target periode (11/31 hari)');
         $this->actingAs($admin)->get(route('segments.index'))->assertOk()->assertSee('Gross (termasuk'); // diingat di session
 
         $this->actingAs($admin)->get(route('bookings.index', ['from' => '2026-12-01', 'to' => '2026-12-31']))

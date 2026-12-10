@@ -11,29 +11,51 @@
 @endphp
 
 @php
-    $budgetLabel = $summary['months_in_range'] > 1 ? 'budget '.$summary['months_in_range'].' bulan' : 'budget '.$summary['from']->translatedFormat('M Y');
+    $partial = ! $summary['is_full_months'];
+    $mp = $summary['month_period'];
+    $monthLabel = $summary['months_in_range'] > 1 ? $mp->from->translatedFormat('M').'–'.$mp->to->translatedFormat('M Y') : $mp->from->translatedFormat('M Y');
+    $daysLabel = $summary['period']->days().'/'.$mp->days().' hari';
 @endphp
-<section aria-label="Ringkasan KPI" class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4">
+<section aria-label="Ringkasan KPI" class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
     @foreach ($summary['kpis'] as $kpi)
+        @php
+            $target = $partial ? $kpi['budget_prorata'] : $kpi['budget'];
+            $tRatio = $partial ? $kpi['ratio_prorata'] : $kpi['ratio'];
+            $tGap = $partial ? $kpi['gap_prorata'] : $kpi['gap'];
+            $tGapRatio = $partial ? $kpi['gap_prorata_ratio'] : $kpi['gap_ratio'];
+        @endphp
         <div class="card tilt flex flex-col gap-2 p-5">
             <div class="text-[13px] font-semibold text-muted">{{ $kpi['label'] }}</div>
             <div class="text-2xl font-extrabold" title="{{ Format::rupiah($kpi['value']) }}">{{ Format::short($kpi['value']) }}</div>
             @if ($kpi['budget'])
                 <div class="h-2 overflow-hidden rounded-full bg-[#eef1f4]">
-                    <div class="h-2 rounded-full bg-brand" style="width: {{ min(100, round($kpi['ratio'] * 100)) }}%"></div>
+                    <div class="h-2 rounded-full bg-brand" style="width: {{ min(100, round($tRatio * 100)) }}%"></div>
                 </div>
                 <div class="flex items-baseline justify-between gap-2 text-xs">
-                    <span class="text-muted">Forecast vs budget</span>
-                    <span class="font-bold">{{ Format::percent($kpi['ratio']) }}</span>
+                    <span class="text-muted">{{ $partial ? 'Target periode ('.$daysLabel.')' : 'Budget '.$monthLabel }}</span>
+                    <b title="{{ Format::rupiah($target) }}">{{ Format::short($target) }}</b>
                 </div>
-                <div class="text-xs text-muted">{{ ucfirst($budgetLabel) }}: <b class="text-ink" title="{{ Format::rupiah($kpi['budget']) }}">{{ Format::short($kpi['budget']) }}</b></div>
-                @if ($kpi['gap'] > 0)
-                    <div class="kpi-gap kpi-gap-short rounded-lg px-2.5 py-1.5 text-xs font-bold" title="{{ Format::rupiah($kpi['gap']) }}">
-                        Kurang {{ Format::short($kpi['gap']) }} ({{ Format::percent($kpi['gap_ratio']) }})
+                @if ($tGap > 0)
+                    <div class="kpi-gap kpi-gap-short rounded-lg px-2.5 py-1.5 text-xs font-bold" title="{{ Format::rupiah($tGap) }}">
+                        {{ Format::percent($tRatio) }} · kurang {{ Format::short($tGap) }} ({{ Format::percent($tGapRatio) }})
                     </div>
                 @else
-                    <div class="kpi-gap kpi-gap-over rounded-lg px-2.5 py-1.5 text-xs font-bold" title="{{ Format::rupiah(-$kpi['gap']) }}">
-                        Tercapai, lebih {{ Format::short(-$kpi['gap']) }} (+{{ Format::percent(-$kpi['gap_ratio']) }})
+                    <div class="kpi-gap kpi-gap-over rounded-lg px-2.5 py-1.5 text-xs font-bold" title="{{ Format::rupiah(-$tGap) }}">
+                        {{ Format::percent($tRatio) }} · tercapai, lebih {{ Format::short(-$tGap) }}
+                    </div>
+                @endif
+                @if ($partial)
+                    <div class="mt-1 space-y-1 border-t border-line pt-2 text-xs">
+                        <div class="flex justify-between gap-2"><span class="text-muted">Proyeksi {{ $monthLabel }}</span>
+                            <b title="{{ Format::rupiah($kpi['projection']) }}">{{ Format::short($kpi['projection']) }} · {{ Format::percent($kpi['projection_ratio']) }}</b></div>
+                        <div class="flex justify-between gap-2"><span class="text-muted">Budget penuh</span><b title="{{ Format::rupiah($kpi['budget']) }}">{{ Format::short($kpi['budget']) }}</b></div>
+                        <div class="flex justify-between gap-2"><span class="text-muted">Sisa yang harus dikejar</span>
+                            @if ($kpi['remaining'] > 0)
+                                <b class="kpi-remaining" title="{{ Format::rupiah($kpi['remaining']) }}">{{ Format::short($kpi['remaining']) }}</b>
+                            @else
+                                <b class="kpi-done">Budget tercapai</b>
+                            @endif
+                        </div>
                     </div>
                 @endif
             @elseif ($kpi['budget'] === null)
@@ -55,7 +77,7 @@
     @endif
     + forecast confirm {{ Format::rupiah($summary['room_forecast']) }} ({{ $summary['room_nights_forecast'] }} RN).
     @if (! $summary['period']->isFullMonth())
-        Revenue hanya tanggal {{ $summary['period']->label() }}; budget dihitung penuh per bulan.
+        Revenue hanya tanggal {{ $summary['period']->label() }}. Target periode = budget dibagi rata per hari × {{ $summary['period']->days() }} hari; proyeksi = revenue {{ $mp->label() }} penuh dibanding budget penuh.@unless ($readOnly ?? false) Rumus lengkap ada di <a href="{{ route('guide') }}#rumus-perhitungan" class="font-semibold underline">Panduan</a>.@endunless
     @endif
 </p>
 
