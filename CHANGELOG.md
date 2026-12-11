@@ -22,6 +22,11 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 - `sync.bat` menolak sinkron bila `.env.example` berisi password/kunci asli (APP_KEY, DB_PASSWORD,
   DEPLOY_HOOK_KEY, GEMINI_API_KEY, SEED_ADMIN_PIN), karena file itu ikut ke GitHub. Sebelumnya `git add -A`
   ikut meng-commit rahasia tersebut (push ditolak GitHub, rahasia tidak sampai ke repo).
+- Deploy jauh lebih cepat: `vendor/` (ribuan file) hanya diupload bila `composer.lock` berubah (dicek lewat
+  `vendor/.composer-lock.sha256` di server), dan waktu file diambil dari commit terakhirnya sehingga hanya
+  file yang berubah yang dikirim ulang.
+- GitHub Actions: `actions/setup-node@v5` dan `shivammathur/setup-php@2.40.0` (Node 24), menghilangkan
+  peringatan "Node.js 20 is deprecated".
 - `sync.bat` disimpan dengan akhir baris CRLF (`.gitattributes`) supaya `goto` di cmd berjalan benar.
 
 ## [1.3.0] - 2026-12-11

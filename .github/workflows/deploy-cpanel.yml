@@ -39,14 +39,14 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Siapkan PHP 8.2
-        uses: shivammathur/setup-php@2.31.1
+        uses: shivammathur/setup-php@2.40.0
         with:
           php-version: '8.2'
           extensions: mbstring, pdo_sqlite, zip, gd, intl
           coverage: none
 
       - name: Siapkan Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -75,16 +75,18 @@ jobs:
     steps:
       - name: Ambil kode
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # riwayat penuh: waktu file diambil dari commit terakhirnya (lihat langkah berikut)
 
       - name: Siapkan PHP 8.2
-        uses: shivammathur/setup-php@2.31.1
+        uses: shivammathur/setup-php@2.40.0
         with:
           php-version: '8.2'
           extensions: mbstring, zip, gd, intl
           coverage: none
 
       - name: Siapkan Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -115,6 +117,14 @@ jobs:
 
       - name: Build aset (Vite)
         run: npm ci && npm run build
+
+      - name: Waktu file = waktu commit terakhir
+        # Checkout membuat semua file "baru", sehingga mirror mengupload ulang semuanya. Dengan waktu commit,
+        # hanya file yang berubah sejak deploy sebelumnya yang dikirim.
+        run: |
+          git ls-files -z | while IFS= read -r -d '' f; do
+            t=$(git log -1 --format=%ct -- "$f"); [ -n "$t" ] && touch -d "@$t" "$f"
+          done
 
       - name: Siapkan file yang akan diupload
         run: |
@@ -158,6 +168,18 @@ jobs:
           export LFTP_PASSWORD="$FTP_PASSWORD"
           # Hosting membatasi jumlah koneksi FTP: pakai sedikit koneksi paralel, timeout panjang,
           # dan ulangi sampai 4x. Mirror melanjutkan file yang belum terkirim, jadi percobaan ulang cepat.
+          # vendor/ (ribuan file) hanya diupload bila composer.lock berubah sejak deploy terakhir.
+          LOCK_HASH=$(sha256sum composer.lock | cut -d' ' -f1)
+          REMOTE_HASH=$(lftp -u "$FTP_USERNAME" --env-password -p "$PORT" "$FTP_SERVER" \
+            -e "$SSL set net:timeout 30; set net:max-retries 2; cat ${FTP_SERVER_DIR}vendor/.composer-lock.sha256; bye" 2>/dev/null | tr -d '[:space:]' || true)
+          if [ "$LOCK_HASH" = "$REMOTE_HASH" ]; then
+            VENDOR_SYNC="echo vendor tidak berubah, dilewati"
+            echo "composer.lock tidak berubah: upload vendor/ dilewati."
+          else
+            VENDOR_SYNC="mirror --reverse --verbose=1 --parallel=3 --no-perms --ignore-time --exclude-glob composer/ --exclude-glob autoload.php --exclude-glob .composer-lock.sha256 \"$SRC/vendor/\" \"${FTP_SERVER_DIR}vendor/\""
+            echo "composer.lock berubah (atau deploy pertama): vendor/ ikut diupload."
+          fi
+          echo "$LOCK_HASH" > "$SRC/vendor/.composer-lock.sha256"
           upload() {
           lftp -u "$FTP_USERNAME" --env-password -p "$PORT" "$FTP_SERVER" <<LFTP
           $SSL
@@ -168,10 +190,11 @@ jobs:
           set net:reconnect-interval-max 60
           set net:persist-retries 3
           set cmd:fail-exit true
-          mirror --reverse --verbose=1 --parallel=3 --no-perms --ignore-time --exclude-glob composer/ --exclude-glob autoload.php "$SRC/vendor/" "${FTP_SERVER_DIR}vendor/"
+          $VENDOR_SYNC
           mirror --reverse --verbose=1 --parallel=2 --no-perms "$SRC/vendor/composer/" "${FTP_SERVER_DIR}vendor/composer/"
           put -O "${FTP_SERVER_DIR}vendor/" "$SRC/vendor/autoload.php"
           mirror --reverse --verbose=1 --parallel=3 --no-perms --exclude-glob vendor/ "$SRC/" "$FTP_SERVER_DIR"
+          put -O "${FTP_SERVER_DIR}vendor/" "$SRC/vendor/.composer-lock.sha256"
           bye
           LFTP
           }
