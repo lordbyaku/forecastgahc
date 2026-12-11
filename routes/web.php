@@ -7,6 +7,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DailyRevenueController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GeminiSettingController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\ProfileController;
@@ -65,6 +66,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/forecast', [ReportController::class, 'bookings'])->name('reports.bookings');
     Route::get('/laporan/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
 
+    Route::get('/master/ai-trisna', [GeminiSettingController::class, 'edit'])->name('settings.gemini');
+    Route::put('/master/ai-trisna', [GeminiSettingController::class, 'update'])->name('settings.gemini.update');
+    Route::delete('/master/ai-trisna', [GeminiSettingController::class, 'destroy'])->name('settings.gemini.destroy');
+    Route::post('/master/ai-trisna/tes', [GeminiSettingController::class, 'test'])->middleware('throttle:10,1')->name('settings.gemini.test');
     Route::get('/master/{type?}', [MasterDataController::class, 'index'])->name('master.index');
     Route::post('/master/{type}', [MasterDataController::class, 'store'])->name('master.store');
     Route::put('/master/{type}/{id}', [MasterDataController::class, 'update'])->whereNumber('id')->name('master.update');

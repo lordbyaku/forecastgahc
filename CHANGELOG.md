@@ -14,6 +14,18 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Ditambahkan
+- **Master Data → AI Tanya Trisna** (khusus Admin): pasang/ganti/hapus kunci API Gemini dan pilih model
+  tanpa mengubah `.env`. Kunci disimpan terenkripsi (APP_KEY), hanya 4 karakter terakhir yang ditampilkan,
+  dan dipakai lebih dulu daripada `GEMINI_API_KEY` di `.env`. Tombol **Tes kunci** memeriksa kunci ke Google
+  tanpa memakai kuota tanya-jawab. Perubahan tercatat di Riwayat tanpa isi kunci.
+- **Menu bawah di HP/tablet**: Dashboard, Forecast, Input (+), Ruang, dan tombol **Menu** (burger) yang
+  membuka lembar berisi semua menu, Tema, Ganti PIN, dan Keluar. Menggantikan sidebar geser dari kiri.
+
+### Diubah
+- Di HP, label menu selalu tampil walau sidebar diperkecil di komputer; tombol Tanya Trisna dinaikkan
+  di atas menu bawah.
+
 ### Diperbaiki
 - Deploy: upload FTP ke cPanel lebih tahan putus (3 koneksi paralel, timeout 60 detik, otomatis
   diulang sampai 4x dan melanjutkan file yang belum terkirim).

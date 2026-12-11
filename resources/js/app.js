@@ -18,10 +18,20 @@ window.parseNumber = (value) => Number(String(value ?? '').replace(/[^\d]/g, '')
 Alpine.store('sidebar', {
     collapsed: localStorage.getItem('sidebar-collapsed') === '1',
     mobileOpen: false,
+    desktop: window.matchMedia('(min-width: 1024px)').matches,
+    // Menu diperkecil hanya berlaku di layar lebar; di HP label menu selalu tampil.
+    get compact() {
+        return this.collapsed && this.desktop;
+    },
     toggle() {
         this.collapsed = !this.collapsed;
         localStorage.setItem('sidebar-collapsed', this.collapsed ? '1' : '0');
     },
+});
+
+window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+    Alpine.store('sidebar').desktop = e.matches;
+    if (e.matches) Alpine.store('sidebar').mobileOpen = false;
 });
 
 // Tema tampilan ditentukan server (dipilih Admin/Manager untuk semua pengguna), lihat layouts/base.

@@ -7,6 +7,7 @@ use App\Models\BookingEvent;
 use App\Models\User;
 use App\Support\DateRange;
 use App\Support\Format;
+use App\Support\GeminiConfig;
 use App\Support\Guide;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
@@ -24,7 +25,7 @@ class TrisnaService
 
     public function enabled(): bool
     {
-        return (string) config('services.gemini.key') !== '';
+        return GeminiConfig::key() !== '';
     }
 
     /**
@@ -40,7 +41,7 @@ class TrisnaService
         }
 
         try {
-            $response = Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
+            $response = Http::withHeaders(['x-goog-api-key' => GeminiConfig::key()])
                 ->acceptJson()
                 ->timeout(config('services.gemini.timeout', 25))
                 ->post($this->endpoint(), [
@@ -77,7 +78,7 @@ class TrisnaService
     private function generationConfig(): array
     {
         $config = ['temperature' => 0.3, 'maxOutputTokens' => 2048];
-        if (str_contains(strtolower((string) config('services.gemini.model')), '2.5-flash')) {
+        if (str_contains(GeminiConfig::model(), '2.5-flash')) {
             $config['thinkingConfig'] = ['thinkingBudget' => 0];
         }
 
@@ -86,7 +87,7 @@ class TrisnaService
 
     private function endpoint(): string
     {
-        $model = preg_replace('/[^a-z0-9.\-]/i', '', (string) config('services.gemini.model', 'gemini-2.5-flash'));
+        $model = GeminiConfig::model();
 
         return "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
     }

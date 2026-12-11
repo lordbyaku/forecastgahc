@@ -1,9 +1,9 @@
 {{-- Widget chat "Tanya Trisna" (kanan bawah). Dibuka juga lewat event window "trisna-open". --}}
 <div x-data="trisna(@js(route('trisna.ask')), @js(auth()->user()->name), @js(auth()->id()))" @trisna-open.window="open = true; $nextTick(() => $refs.input?.focus())"
-     @keydown.escape.window="open = false" class="trisna fixed right-4 bottom-4 z-50 sm:right-6 sm:bottom-6">
+     @keydown.escape.window="open = false" class="trisna fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 sm:right-6 lg:bottom-6">
 
     <section x-cloak x-show="open" x-transition.origin.bottom.right
-             class="trisna-panel mb-3 flex h-[min(620px,calc(100vh-7rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl"
+             class="trisna-panel mb-3 flex h-[min(620px,calc(100dvh-12rem))] lg:h-[min(620px,calc(100vh-7rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl"
              role="dialog" aria-label="Tanya Trisna">
         <header class="trisna-head flex items-center gap-3 px-4 py-3">
             <div class="trisna-avatar flex size-10 shrink-0 items-center justify-center rounded-2xl text-white"><x-icon name="sparkle" class="size-5" /></div>

@@ -29,7 +29,6 @@ class MasterDataController extends Controller
         return view('master.index', [
             'config' => $config,
             'items' => $query->get(),
-            'tabs' => collect(MasterRegistry::all())->map(fn ($c) => $c['title']),
             'editing' => $request->filled('edit') ? $config['model']::find($request->query('edit')) : null,
             'allRooms' => $type === 'meeting-rooms' ? MeetingRoom::orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'part_room_ids']) : collect(),
         ]);

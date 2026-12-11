@@ -24,13 +24,7 @@
         <a class="font-bold underline" href="{{ route('budget.edit', now()->year) }}">Input Budget setahun</a>.</p>
 @endif
 
-<nav aria-label="Jenis master data" class="mb-5 flex flex-wrap gap-1 border-b border-line">
-    @foreach ($tabs as $key => $title)
-        <a href="{{ route('master.index', $key) }}"
-           @class(['-mb-px border-b-[3px] px-3 py-3 text-sm font-bold', 'border-brand text-brand-dark' => $key === $config['key'], 'border-transparent text-[#3d4752] hover:text-ink' => $key !== $config['key']])
-           @if ($key === $config['key']) aria-current="page" @endif>{{ $title }}</a>
-    @endforeach
-</nav>
+@include('master.tabs', ['current' => $config['key']])
 
 <div class="flex flex-wrap items-start gap-5">
     <section class="card min-w-0 flex-[999_1_640px] p-5">

@@ -23,11 +23,11 @@ pencapaian terhadap budget selalu terbarui otomatis.
 
 ## Tampilan dan menu
 
-- **Sidebar** di kiri berisi semua menu. Klik **Perkecil menu** untuk menyisakan ikon saja. Pilihan ini diingat browser.
-- Di HP, buka menu dengan tombol ☰ di kiri atas.
+- **Komputer/laptop**: **sidebar** di kiri berisi semua menu. Klik **Perkecil menu** untuk menyisakan ikon saja. Pilihan ini diingat browser.
+- **HP dan tablet**: menu ada di **bawah layar**: **Dashboard**, **Forecast** (daftar), **Input** (tombol + di tengah, untuk Admin/Manager/Sales), **Ruang** (meeting room), dan **Menu** (☰). Viewer melihat **Segment** menggantikan Input. Ketuk **Menu** untuk membuka semua menu lain, Tema, Ganti PIN, dan Keluar; tutup dengan ✕, mengetuk area gelap, atau tombol Esc.
 - **Tema tampilan** (hanya Admin/Manager): klik **Tema** di bawah sidebar lalu pilih **Glass Gradasi** (kartu kaca 3D di atas latar gelap penuh warna, bawaan), **Glass Solid** (kartu kaca yang sama di atas latar satu warna teal), atau **Klasik** (terang dan sederhana). Tema yang dipilih berlaku untuk **semua pengguna**. Sales dan Viewer tidak bisa mengganti tema.
 - **Filter tanggal**: hampir semua halaman punya filter **Dari tanggal** s/d **Sampai tanggal** dan tombol cepat **Hari ini**, **Minggu ini**, **Bulan ini**, **Bulan lalu**, **Tahun ini**. Bawaannya bulan berjalan.
-- **Tanya Trisna**: tombol chat bulat di kanan bawah. Tanyakan cara memakai aplikasi, misalnya "cara input booking banquet". Lihat bagian **Tanya Trisna** di bawah.
+- **Tanya Trisna**: tombol chat bulat di kanan bawah (di HP, tepat di atas menu bawah). Tanyakan cara memakai aplikasi, misalnya "cara input booking banquet". Lihat bagian **Tanya Trisna** di bawah.
 
 ## Dashboard
 
@@ -153,12 +153,22 @@ Pilih periode sekali di atas (Dari tanggal s/d Sampai tanggal), lalu klik downlo
 
 ## Master data
 
-Admin dan Manager. Tab yang tersedia: Meeting Room, Paket Meeting, Tipe Kamar, Type of Function, Set Up, Segment, dan Budget Bulanan.
+Admin dan Manager. Tab yang tersedia: Meeting Room, Paket Meeting, Tipe Kamar, Type of Function, Set Up, Segment, dan Budget Bulanan. Admin juga melihat tab **AI Tanya Trisna**.
 
 - Klik **Edit** pada baris untuk mengubah, atau isi form kanan untuk menambah.
 - Data yang sudah dipakai booking sebaiknya **dinonaktifkan** (hilangkan centang Aktif), bukan dihapus.
 - **Meeting Room → Terdiri dari**: centang ruang bagian bila ruang itu gabungan (misalnya Jati = Jati 1 + Jati 2). Ruang bagian tidak boleh berupa ruang gabungan.
 - Isi **harga paket** dan **rate default tipe kamar** supaya form booking terisi otomatis.
+
+**AI Tanya Trisna (khusus Admin)**: tempat memasang kunci API Gemini supaya Trisna menjawab dengan AI.
+
+1. Buat kunci gratis di **aistudio.google.com/apikey** (login akun Google), lalu salin.
+2. Buka **Master Data → AI Tanya Trisna**, tempel di **Kunci API**, pilih **Model**, lalu klik **Simpan**.
+3. Klik **Tes kunci** untuk memastikan kunci diterima Google (tidak memakai kuota tanya-jawab).
+
+- Kunci disimpan terenkripsi dan hanya 4 karakter terakhir yang ditampilkan. Untuk mengganti, tempel kunci baru; kosongkan kolom bila hanya mengganti model.
+- Kunci di aplikasi dipakai lebih dulu daripada kunci di file `.env` server. **Hapus kunci** mengembalikan Trisna ke kunci `.env` (bila ada) atau ke mode panduan.
+- Manager, Sales, dan Viewer tidak bisa melihat atau mengubah pengaturan ini. Setiap perubahan tercatat di Riwayat tanpa isi kunci.
 
 ## Pengguna (khusus Admin)
 
@@ -176,14 +186,14 @@ Admin dan Manager bisa membuat **link tanpa login** untuk GM atau Owner.
 
 ## Riwayat perubahan
 
-Admin dan Manager bisa melihat siapa mengubah apa dan kapan: booking, revenue, master data, budget, user, share link, tema, serta login/logout. Bawaannya 30 hari terakhir; ubah lewat filter tanggal, dan saring dengan **Jenis data**. Untuk perubahan data, tampil nilai lama → nilai baru.
+Admin dan Manager bisa melihat siapa mengubah apa dan kapan: booking, revenue, master data, budget, user, share link, tema, pengaturan AI Trisna, serta login/logout. Bawaannya 30 hari terakhir; ubah lewat filter tanggal, dan saring dengan **Jenis data**. Untuk perubahan data, tampil nilai lama → nilai baru.
 
 ## Tanya Trisna
 
 Trisna adalah asisten chat di kanan bawah setiap halaman (juga tombol **Tanya Trisna** di halaman Panduan).
 
 - Ketik pertanyaan lalu tekan **Enter** (Shift+Enter untuk baris baru), atau klik salah satu contoh pertanyaan.
-- **Mode AI (Gemini)**: bila Admin sudah memasang kunci Gemini, Trisna menjawab seperti asisten, berdasarkan panduan ini dan sesuai role Anda, dan bisa melanjutkan percakapan.
+- **Mode AI (Gemini)**: bila Admin sudah memasang kunci Gemini (di **Master Data → AI Tanya Trisna**), Trisna menjawab seperti asisten, berdasarkan panduan ini dan sesuai role Anda, dan bisa melanjutkan percakapan.
 - **Mode panduan**: bila AI belum dipasang, kuota gratis habis, atau sedang gangguan, Trisna menampilkan bagian panduan yang paling cocok.
 - Setiap jawaban menyertakan tautan ke bagian panduan terkait. Maksimal 20 pertanyaan per menit.
 - Trisna tidak bisa mengubah data dan tidak akan pernah menanyakan PIN. Periksa kembali angka penting di menu terkait.
