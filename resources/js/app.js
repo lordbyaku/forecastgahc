@@ -1,4 +1,3 @@
-import './bootstrap';
 import Alpine from 'alpinejs';
 import bookingForm from './booking-form';
 import budgetGrid from './budget-grid';

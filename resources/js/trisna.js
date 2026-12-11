@@ -1,3 +1,4 @@
+import { request } from './bootstrap';
 // Widget chat "Tanya Trisna". Riwayat disimpan di sessionStorage per pengguna (hilang saat tab ditutup
 // atau logout), supaya di komputer bersama pengguna lain tidak melihat percakapan sebelumnya.
 export const STORE_PREFIX = 'trisna-chat:';
@@ -95,10 +96,10 @@ export default (endpoint, userName, userId) => ({
         this.scroll();
 
         try {
-            const { data } = await window.axios.post(endpoint, { message, history });
+            const data = await request(endpoint, { method: 'POST', body: { message, history } });
             this.messages.push({ role: 'model', text: data.answer, source: data.source, links: data.links || [] });
         } catch (e) {
-            const status = e.response?.status;
+            const status = e.status;
             const text = status === 429
                 ? 'Terlalu banyak pertanyaan dalam semenit. Tunggu sebentar, lalu coba lagi.'
                 : status === 419

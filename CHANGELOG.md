@@ -23,6 +23,8 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
   membuka lembar berisi semua menu, Tema, Ganti PIN, dan Keluar. Menggantikan sidebar geser dari kiri.
 
 ### Diubah
+- **Lebih cepat dimuat**: axios dihapus dan diganti `fetch` bawaan browser, sehingga JS utama turun dari
+  127 KB menjadi 67 KB (24 KB terkompres). Font utama di-*preload* supaya huruf tidak berkedip saat halaman dibuka.
 - Di HP, label menu selalu tampil walau sidebar diperkecil di komputer; tombol Tanya Trisna dinaikkan
   di atas menu bawah.
 

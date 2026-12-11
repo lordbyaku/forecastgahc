@@ -1,3 +1,4 @@
+import { request } from './bootstrap';
 /**
  * Komponen Alpine untuk form input booking: baris akomodasi & banquet dinamis,
  * hitung revenue otomatis, dan cek bentrok ruang secara langsung.
@@ -81,7 +82,7 @@ export default (initial) => ({
         ev.meeting_room_ids.forEach((id) => params.append('rooms[]', id));
         if (this.bookingId) params.append('except', this.bookingId);
         try {
-            const { data } = await window.axios.get(this.checkUrl + '?' + params.toString());
+            const data = await request(this.checkUrl + '?' + params.toString());
             this.conflicts[i] = data.conflicts;
         } catch {
             this.conflicts[i] = [];
