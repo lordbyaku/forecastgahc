@@ -20,6 +20,7 @@ class Setting extends Model
     public const THEMES = [
         'glass' => 'Glass Gradasi',
         'glass-solid' => 'Glass Solid',
+        'glass-navy' => 'Glass Navy Gold',
         'classic' => 'Klasik',
     ];
 

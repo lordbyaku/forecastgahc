@@ -66,11 +66,14 @@ Alpine.data('trisna', trisna);
 // Warna grafik menyesuaikan tema (glass = latar gelap).
 window.chartTheme = () => {
     const glass = isGlass();
+    const navy = document.documentElement.dataset.theme === 'glass-navy';
     return {
         chart: { foreColor: glass ? '#c3c8e2' : '#5b6672' },
         grid: { borderColor: glass ? 'rgba(255,255,255,.08)' : '#eef1f4' },
         tooltip: { theme: glass ? 'dark' : 'light' },
-        palette: glass ? ['#2dd4bf', '#a78bfa', '#fb923c', '#f472b6', '#60a5fa', '#facc15'] : ['#0e7c74', '#7fc4bd', '#b4540a', '#6366f1', '#db2777', '#ca8a04'],
+        palette: navy
+            ? ['#60a5fa', '#d4af37', '#93c5fd', '#f7e3a1', '#38bdf8', '#a8831f']
+            : glass ? ['#2dd4bf', '#a78bfa', '#fb923c', '#f472b6', '#60a5fa', '#facc15'] : ['#0e7c74', '#7fc4bd', '#b4540a', '#6366f1', '#db2777', '#ca8a04'],
     };
 };
 

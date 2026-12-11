@@ -14,6 +14,10 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Ditambahkan
+- Tema keempat **Glass Navy Gold**: kartu kaca 3D seperti Glass Gradasi di atas latar gradasi navy,
+  tombol, progress bar, chatbot Trisna, dan aksen berwarna emas; warna grafik ikut menyesuaikan.
+
 ## [1.3.0] - 2026-12-11
 
 ### Ditambahkan

@@ -220,5 +220,7 @@ class DateRangeBasisAndQuickStatusTest extends TestCase
         $this->actingAs($manager)->put(route('theme.update'), ['theme' => 'neon'])->assertSessionHasErrors('theme');
         auth()->logout();
         $this->get(route('login'))->assertOk()->assertSee('data-theme="glass-solid"', false);
+        $this->actingAs($manager)->put(route('theme.update'), ['theme' => 'glass-navy'])->assertSessionHas('status');
+        $this->actingAs($sales)->get(route('dashboard'))->assertSee('data-theme="glass-navy"', false);
     }
 }

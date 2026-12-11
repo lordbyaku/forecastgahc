@@ -74,7 +74,7 @@
             @can('manage-theme')
                 @php
                     $themeNow = \App\Models\Setting::theme();
-                    $swatches = ['glass' => 'linear-gradient(135deg,#7c3aed,#ec4899,#f97316)', 'glass-solid' => '#0f5e66', 'classic' => '#f4f7f7'];
+                    $swatches = ['glass' => 'linear-gradient(135deg,#7c3aed,#ec4899,#f97316)', 'glass-solid' => '#0f5e66', 'glass-navy' => 'linear-gradient(135deg,#0b1d4a 55%,#d4af37 55%)', 'classic' => '#f4f7f7'];
                 @endphp
                 <div class="relative" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
                     <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true" title="Tema tampilan untuk semua pengguna"

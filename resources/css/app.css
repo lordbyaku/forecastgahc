@@ -328,6 +328,68 @@
     [data-theme='glass-solid'] .bg-sidebar { background-color: #0a474e; }
 }
 
+/* ==========================================================================
+   Tema "Glass Navy Gold" (html[data-theme="glass-navy"]): kartu kaca seperti Glass Gradasi,
+   latar gradasi navy dengan cahaya biru & sedikit emas, tombol & aksen emas.
+   ========================================================================== */
+[data-theme='glass-navy'] {
+    --gold-1: #f7e3a1;
+    --gold-2: #d4af37;
+    --gold-3: #a8831f;
+    --color-brand: #d4af37;
+    --color-brand-dark: #f3d98b;
+    --color-brand-soft: rgba(212, 175, 55, .16);
+    --color-accent: #d4af37;
+    --color-muted: #b3bdd6;
+    --color-sidebar: rgba(5, 14, 38, .5);
+    --iridescent: linear-gradient(135deg, rgba(255, 255, 255, .85), rgba(247, 227, 161, .8) 25%, rgba(212, 175, 55, .7) 45%,
+        rgba(147, 197, 253, .65) 70%, rgba(255, 255, 255, .8));
+}
+[data-theme='glass-navy'] body {
+    background-color: #060f2a;
+    background-image:
+        radial-gradient(40rem 32rem at 0% 0%, rgba(37, 99, 235, .42), transparent 62%),
+        radial-gradient(36rem 30rem at 100% 6%, rgba(30, 64, 175, .5), transparent 60%),
+        radial-gradient(44rem 34rem at 90% 100%, rgba(212, 175, 55, .22), transparent 62%),
+        radial-gradient(38rem 30rem at 8% 96%, rgba(56, 189, 248, .22), transparent 62%),
+        linear-gradient(160deg, #071433, #0b1d4a 50%, #050c24);
+}
+[data-theme='glass-navy'] .bg-sidebar { background-color: rgba(5, 14, 38, .45); background-image: linear-gradient(170deg, rgba(37, 99, 235, .2), rgba(5, 14, 38, 0) 45%, rgba(212, 175, 55, .1)); }
+[data-theme='glass-navy'] .card.bg-sidebar { background-image: linear-gradient(150deg, rgba(37, 99, 235, .32), rgba(30, 64, 175, .16) 55%, rgba(212, 175, 55, .18)); }
+[data-theme='glass-navy'] header.bg-white\/90 { background-color: rgba(5, 14, 38, .55); }
+
+/* Tombol & aksen emas (teks navy agar kontras) */
+[data-theme='glass-navy'] .btn-primary,
+[data-theme='glass-navy'] .trisna-head, [data-theme='glass-navy'] .trisna-send, [data-theme='glass-navy'] .trisna-fab {
+    color: #0a1733;
+    background-image: linear-gradient(135deg, var(--gold-1), var(--gold-2) 55%, var(--gold-3));
+}
+[data-theme='glass-navy'] .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 26px -10px rgba(212, 175, 55, .75); }
+[data-theme='glass-navy'] .trisna-fab { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 14px 34px -10px rgba(212, 175, 55, .8); }
+[data-theme='glass-navy'] .trisna-head .trisna-avatar { color: #0a1733; background: rgba(255, 255, 255, .35); }
+[data-theme='glass-navy'] .trisna-user { color: #0a1733; background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); }
+[data-theme='glass-navy'] .trisna-chip { color: var(--gold-1); border-color: rgba(212, 175, 55, .45); }
+[data-theme='glass-navy'] .trisna-chip:hover { background: rgba(212, 175, 55, .18); }
+[data-theme='glass-navy'] .trisna-link, [data-theme='glass-navy'] .guide-content code { color: var(--gold-1); }
+[data-theme='glass-navy'] .trisna-panel { background: linear-gradient(160deg, rgba(14, 32, 80, .6), rgba(5, 12, 34, .65)); }
+[data-theme='glass-navy'] .tab-primary { color: #0a1733; background-image: linear-gradient(135deg, var(--gold-1), var(--gold-2) 55%, var(--gold-3)); }
+[data-theme='glass-navy'] .input:focus, [data-theme='glass-navy'] .trisna-input:focus { border-color: rgba(212, 175, 55, .85); box-shadow: 0 0 0 3px rgba(212, 175, 55, .25); }
+[data-theme='glass-navy'] select.input option { background: #0b1d4a; }
+[data-theme='glass-navy'] main a.bg-ground:hover { background-color: rgba(212, 175, 55, .18); }
+[data-theme='glass-navy'] .rounded-full.bg-brand { background-image: linear-gradient(90deg, #93c5fd, var(--gold-1) 55%, var(--gold-2)); box-shadow: 0 0 12px rgba(212, 175, 55, .5); }
+[data-theme='glass-navy'] .bg-brand.text-white { color: #0a1733; background-image: linear-gradient(135deg, var(--gold-1), var(--gold-2)); box-shadow: 0 6px 16px -8px rgba(212, 175, 55, .8); }
+[data-theme='glass-navy'] .tilt:hover {
+    box-shadow: inset 0 0 24px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .45),
+        0 30px 60px rgba(0, 0, 0, .45), -14px -10px 40px -24px rgba(96, 165, 250, .8), 14px 12px 40px -24px rgba(212, 175, 55, .8);
+}
+[data-theme='glass-navy'] .seg-room { background: linear-gradient(90deg, #60a5fa, #93c5fd); }
+[data-theme='glass-navy'] .seg-banquet { background: linear-gradient(90deg, var(--gold-3), var(--gold-2) 50%, var(--gold-1)); }
+[data-theme='glass-navy'] .seg-banquet-badge { background: rgba(212, 175, 55, .18); color: var(--gold-1); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme='glass-navy'] .card, [data-theme='glass-navy'] .trisna-panel { background-color: #13265a; }
+    [data-theme='glass-navy'] .bg-sidebar { background-color: #081534; }
+}
+
 /* Kartu KPI: status terhadap budget */
 .kpi-gap-short { background: #fdecec; color: #9f1d1d; }
 .kpi-gap-over { background: #e3f6ee; color: #0f6b4a; }
