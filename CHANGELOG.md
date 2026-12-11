@@ -14,6 +14,8 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-11
+
 ### Ditambahkan
 - **Master Data → AI Tanya Trisna** (khusus Admin): pasang/ganti/hapus kunci API Gemini dan pilih model
   tanpa mengubah `.env`. Kunci disimpan terenkripsi (APP_KEY), hanya 4 karakter terakhir yang ditampilkan,
