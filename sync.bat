@@ -29,6 +29,17 @@ for %%F in (.env .env.production database\database.sqlite) do (
   )
 )
 
+REM Pengaman: .env.example hanya contoh dan ikut ke GitHub. Tolak bila berisi rahasia asli.
+findstr /R /C:"^APP_KEY=.." /C:"^DB_PASSWORD=." /C:"^DEPLOY_HOOK_KEY=." /C:"^GEMINI_API_KEY=." /C:"^SEED_ADMIN_PIN=." ".env.example" >nul 2>&1 && (
+  echo.
+  echo [DIBATALKAN] .env.example berisi password/kunci asli. File ini ikut ke GitHub, jadi tidak boleh diisi.
+  echo   Simpan isinya di .env.production ^(tidak ikut git^), lalu kembalikan .env.example ke versi kosong:
+  echo     copy .env.example .env.production
+  echo     git checkout -- .env.example
+  echo   Setelah itu jalankan sync.bat lagi.
+  goto :fail
+)
+
 set "MSG=%~1"
 if "%MSG%"=="" (
   for /f "usebackq delims=" %%T in (`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"`) do set "MSG=Update %%T"

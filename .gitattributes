@@ -10,3 +10,6 @@
 
 .styleci.yml export-ignore
 *.bat text eol=crlf
+
+# File batch Windows wajib CRLF supaya label/goto di cmd berjalan benar
+*.bat text eol=crlf

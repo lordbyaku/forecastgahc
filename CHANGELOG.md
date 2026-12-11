@@ -18,6 +18,12 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 - Tema keempat **Glass Navy Gold**: kartu kaca 3D seperti Glass Gradasi di atas latar gradasi navy,
   tombol, progress bar, chatbot Trisna, dan aksen berwarna emas; warna grafik ikut menyesuaikan.
 
+### Diperbaiki
+- `sync.bat` menolak sinkron bila `.env.example` berisi password/kunci asli (APP_KEY, DB_PASSWORD,
+  DEPLOY_HOOK_KEY, GEMINI_API_KEY, SEED_ADMIN_PIN), karena file itu ikut ke GitHub. Sebelumnya `git add -A`
+  ikut meng-commit rahasia tersebut (push ditolak GitHub, rahasia tidak sampai ke repo).
+- `sync.bat` disimpan dengan akhir baris CRLF (`.gitattributes`) supaya `goto` di cmd berjalan benar.
+
 ## [1.3.0] - 2026-12-11
 
 ### Ditambahkan
