@@ -9,7 +9,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
 /**
- * Membaca file export VHP (xlsx/csv) dengan kolom:
+ * Membaca file Forecast Revenue Room / export VHP (xlsx/csv) dengan kolom:
  * business_date, rooms_available, rooms_sold, room_revenue, complimentary, house_use
  */
 class DailyRevenueImport
@@ -87,8 +87,6 @@ class DailyRevenueImport
                 $row['error'] = 'Room available kosong';
             } elseif (! $row['error'] && $row['rooms_sold'] > $row['rooms_available']) {
                 $row['error'] = 'Room sold > room available';
-            } elseif (! $row['error'] && $row['business_date'] > now()->toDateString()) {
-                $row['error'] = 'Tanggal di masa depan';
             }
 
             $result[] = $row;

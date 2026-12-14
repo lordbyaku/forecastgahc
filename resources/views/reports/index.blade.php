@@ -38,8 +38,8 @@
     </section>
     @can('manage-revenue')
         <section class="card flex flex-col gap-3 p-5">
-            <h2 class="font-extrabold">Revenue room VHP</h2>
-            <p class="text-xs text-muted">Actual harian: room sold, occupancy, ARR, RevPAR, revenue.</p>
+            <h2 class="font-extrabold">Forecast revenue room</h2>
+            <p class="text-xs text-muted">Per tanggal: room sold, occupancy, ARR, RevPAR, revenue.</p>
             <a class="btn-primary mt-auto" href="{{ route('reports.revenue', $period->query()) }}"><x-icon name="download" class="size-4" />Download .xlsx</a>
         </section>
     @endcan

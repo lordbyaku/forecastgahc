@@ -10,7 +10,7 @@
     $bar = fn (?float $v) => $v === null ? 0 : min(100, round($v * 100));
     $cards = [
         ['label' => 'Total Room + Banquet', 'value' => $t['total'], 'budget' => $t['budget_total'], 'pct' => $t['total_pct']],
-        ['label' => 'Room (VHP + forecast)', 'value' => $t['room_total'], 'budget' => $t['budget_room'], 'pct' => $t['room_pct']],
+        ['label' => 'Room (forecast room + booking)', 'value' => $t['room_total'], 'budget' => $t['budget_room'], 'pct' => $t['room_pct']],
         ['label' => 'Banquet (confirm)', 'value' => $t['banquet'], 'budget' => $t['budget_banquet'], 'pct' => $t['banquet_pct']],
     ];
 @endphp
@@ -65,7 +65,7 @@
 <section class="card mt-5 p-5" aria-labelledby="tbl-title">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="tbl-title" class="text-base font-bold">Per bulan <span class="text-xs font-normal text-muted">(Rupiah; jt = juta, M = miliar)</span></h2>
-        <p class="text-xs text-muted">Room = actual VHP + booking confirm setelah tanggal VHP terakhir. Banquet = acara confirm. Arahkan kursor ke angka untuk nilai lengkap.</p>
+        <p class="text-xs text-muted">Room = input Forecast Revenue Room + booking confirm. Banquet = acara confirm. Arahkan kursor ke angka untuk nilai lengkap.</p>
     </div>
     <div class="mt-3 overflow-x-auto">
         <table class="w-full min-w-[1100px] text-right text-[13px] tabular-nums">

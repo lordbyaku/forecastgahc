@@ -17,7 +17,7 @@ pencapaian terhadap budget selalu terbarui otomatis.
 | Role | Bisa melakukan |
 |---|---|
 | **Admin** | Semua menu, termasuk **Pengguna** (tambah user, ubah role, reset PIN). |
-| **Manager / DOSM** | Sama seperti Admin, kecuali menu Pengguna. Bisa input revenue VHP, master data, budget, share link, melihat riwayat, dan mengedit semua booking. |
+| **Manager / DOSM** | Sama seperti Admin, kecuali menu Pengguna. Bisa input forecast revenue room, master data, budget, share link, melihat riwayat, dan mengedit semua booking. |
 | **Sales** | Input forecast, mengedit dan cancel booking **miliknya sendiri**, melihat dashboard, meeting room, Forecast vs Budget, dan laporan. |
 | **Viewer** | Hanya melihat (read only): dashboard, daftar forecast, meeting room, Forecast vs Budget, dan laporan. |
 
@@ -35,8 +35,8 @@ Pilih periode lewat **Dari tanggal** s/d **Sampai tanggal** (atau tombol cepat),
 
 **Basis revenue Nett / Gross** (pilihan di kanan filter, diingat selama login):
 
-- **Nett** (bawaan): sudah dikurangi tax & service 21%. Rate booking (gross) dibagi 1,21, misalnya Rp 121.000 menjadi Rp 100.000. Revenue VHP dan budget tidak diubah karena sudah nett.
-- **Gross**: termasuk tax & service. Rate booking apa adanya, sedangkan revenue VHP dan budget dikali 1,21.
+- **Nett** (bawaan): sudah dikurangi tax & service 21%. Rate booking (gross) dibagi 1,21, misalnya Rp 121.000 menjadi Rp 100.000. Forecast revenue room dan budget tidak diubah karena sudah nett.
+- **Gross**: termasuk tax & service. Rate booking apa adanya, sedangkan forecast revenue room dan budget dikali 1,21.
 - Persentase pencapaian terhadap budget sama di kedua basis; yang berubah hanya nominalnya.
 
 Isi kartu:
@@ -45,10 +45,10 @@ Isi kartu:
 - Setiap kartu (kecuali Pipeline) membandingkan dengan budget:
   - Bila periode = **bulan penuh** (misalnya tombol **Bulan ini**): tampil budget bulan itu, % pencapaian, dan **kurang Rp … (…%)** atau **tercapai, lebih Rp …**.
   - Bila periode **sebagian bulan** (misalnya 10–31 Des): pembandingnya **Target periode** = budget yang dibagi rata per hari sesuai jumlah hari di filter (ditulis misalnya "22/31 hari"), supaya kekurangannya adil. Di bawahnya ada **Proyeksi** bulan penuh (tgl 1 s/d akhir bulan) dibanding **Budget penuh**, dan **Sisa yang harus dikejar** sampai akhir bulan.
-- **Room Revenue (VHP + forecast)**: actual dari VHP, ditambah booking **confirm** untuk malam setelah tanggal VHP terakhir.
+- **Room Revenue (forecast room + booking)**: angka **Forecast Revenue Room** yang diisi Manager, **ditambah** room revenue booking **confirm** di periode. Keduanya dijumlahkan karena forecast Manager sudah di luar booking yang diinput sales di aplikasi.
 - **Banquet / Catering**: total acara berstatus **confirm** di periode itu.
 - **Pipeline**: booking inquiry, lead, dan tentative. Belum dihitung ke pencapaian.
-- **Grafik Revenue per bulan**: actual VHP, on the book (confirm), dan budget untuk setahun.
+- **Grafik Revenue per bulan**: forecast revenue room, on the book (booking confirm), dan budget untuk setahun.
 - **Pencapaian per Sales**: revenue confirm per sales di periode itu (dari rate booking).
 - **Availability Meeting Room** mingguan ada di bagian bawah.
 
@@ -104,19 +104,20 @@ Tips pengisian:
 - Warna: **hijau** = confirm, **oranye putus-putus** = tentative, **putih bergaris** = inquiry/lead, **arsir abu-abu** = terpakai lewat ruang gabungan ("via Jati"), **abu polos** = kosong.
 - Klik kotak kosong untuk langsung membuat inquiry di ruang dan tanggal itu.
 
-## Revenue Room (VHP)
+## Forecast Revenue Room
 
-Hanya Admin dan Manager. Angka room revenue actual diambil dari VHP supaya sama persis dengan laporan hotel.
+Hanya Admin dan Manager (Sales Manager). Dipakai untuk mengisi **forecast revenue room** per tanggal, di luar booking yang diinput sales di aplikasi. Di dashboard, angka ini **dijumlahkan** dengan room revenue booking confirm.
 
-- **Input harian**: pilih tanggal, isi room available, room sold, room revenue nett, complimentary, dan house use. Occupancy, ARR, dan RevPAR dihitung otomatis.
-- Centang **Kunci tanggal ini** supaya tidak berubah tanpa sengaja. Tanggal yang terkunci harus diklik **Buka kunci** dulu sebelum diubah.
-- **Import Excel/CSV**: unduh **template**, isi kolom `business_date, rooms_available, rooms_sold, room_revenue, complimentary, house_use`, lalu upload. Periksa **preview**, lalu klik **Simpan**. Tanggal boleh `2026-12-06` atau `06/12/2026` (hari dulu). Maksimal 400 baris per file. Tanggal yang terkunci dilewati.
-- Tanggal di masa depan tidak bisa diinput.
+- **Input per tanggal**: pilih tanggal **berapa pun** (yang sudah lewat maupun yang akan datang), isi room available, room sold, room revenue nett, complimentary, dan house use. Occupancy, ARR, dan RevPAR dihitung otomatis.
+- **Ubah kapan saja**: klik **Ubah** di tabel, atau isi lagi tanggal yang sama; angkanya diganti, tidak dobel. Tidak ada kunci tanggal.
+- **Hapus**: klik **Hapus** di tabel bila tanggal salah input.
+- **Import Excel/CSV**: unduh **template**, isi kolom `business_date, rooms_available, rooms_sold, room_revenue, complimentary, house_use`, lalu upload. Periksa **preview**, lalu klik **Simpan**. Tanggal boleh `2026-12-06` atau `06/12/2026` (hari dulu). Maksimal 400 baris per file. Tanggal yang sudah ada akan diganti.
+- Setiap input, perubahan, dan penghapusan tercatat di **Riwayat Perubahan** (siapa, kapan, nilai lama → baru).
 - Filter **Dari tanggal** s/d **Sampai tanggal** di atas tabel mengatur kartu ringkasan (room revenue, room sold, occupancy, ARR periode) dan tombol **Export**.
 
 ## Forecast vs Budget
 
-- Tabel 12 bulan: **Room** (actual VHP, forecast, total), **Banquet** (confirm), dan **Total**, masing-masing dengan budget, **variance** (selisih, merah bila kurang), dan **% pencapaian**. Ada juga kolom Pipeline dan total setahun.
+- Tabel 12 bulan: **Room** (forecast room, booking confirm, total), **Banquet** (confirm), dan **Total**, masing-masing dengan budget, **variance** (selisih, merah bila kurang), dan **% pencapaian**. Ada juga kolom Pipeline dan total setahun.
 - Pilih **Tahun** dan basis **Nett / Gross** di kanan atas. Klik nama bulan untuk membuka dashboard bulan itu.
 - Tombol **Excel** mengunduh laporan dengan angka lengkap.
 - **Input budget** (Admin/Manager): klik **Input budget [tahun]**. Isi 12 bulan sekaligus (Room, Banquet, F&B Outlet, Other).
@@ -135,7 +136,7 @@ Menu **Report by Segment** menunjukkan dari mana pendapatan tiap segment (Corpor
 - Tabel **Ringkasan** berisi jumlah booking, room nights, room revenue, ARR, banquet revenue, pax, total, % share, dan pipeline.
 - Bagian **Sumber pendapatan tiap segment** merinci pendapatan per tipe kamar (Room) dan per type of function (Banquet), lengkap dengan 5 company terbesar.
 - Hanya booking **confirm** yang dihitung ke total. Inquiry s/d tentative tampil sebagai **pipeline**, dan cancel tidak dihitung.
-- Room revenue di laporan ini dihitung dari rate booking (kamar × malam di periode), karena data VHP tidak memiliki segment. Jadi angkanya bisa berbeda dengan actual VHP di dashboard.
+- Room revenue di laporan ini dihitung dari rate booking (kamar × malam di periode), karena Forecast Revenue Room tidak memiliki segment. Jadi total room di sini tidak termasuk Forecast Revenue Room yang ada di dashboard.
 - Booking tanpa segment masuk ke baris **Tanpa segment**. Isi segment di form booking supaya laporan akurat.
 - **Sales Performance**: per sales berisi jumlah booking, room nights, room revenue, banquet revenue, pax, total, % share, dan pipeline. Di bawahnya ada matriks **Sales × Segment** yang menunjukkan pendapatan tiap sales dari tiap segment.
 - Klik **Excel** untuk mengunduh 5 sheet: Ringkasan, Sumber Pendapatan, Top Company, Sales Performance, dan Sales x Segment.
@@ -148,7 +149,7 @@ Pilih periode sekali di atas (Dari tanggal s/d Sampai tanggal), lalu klik downlo
 - **Cancel list**: booking yang dibatalkan beserta alasannya.
 - **Kontak PIC**: daftar **Nama Company, PIC, dan No. Telepon PIC** dari booking di periode itu, beserta segment, sales, jumlah booking, dan status terakhir. Klik **Lihat** untuk tampilan di layar (bisa filter status/sales dan cari). Nomor telepon bisa diklik untuk menelepon atau dibuka di WhatsApp (**WA**). Company + PIC + nomor yang sama hanya muncul sekali.
 - **Segment & Sales Performance**: membuka Report by Segment untuk periode yang sama.
-- **Revenue room VHP** (Admin/Manager): actual harian dengan occupancy, ARR, dan RevPAR.
+- **Forecast revenue room** (Admin/Manager): per tanggal dengan occupancy, ARR, dan RevPAR.
 - **Forecast vs Budget**: dari menu Forecast vs Budget, tombol Excel.
 
 ## Master data
@@ -203,7 +204,7 @@ Trisna adalah asisten chat di kanan bawah setiap halaman (juga tombol **Tanya Tr
 
 Semua angka hanya menghitung status **Confirm**, kecuali Pipeline. Malam menginap dihitung dari tanggal check-in sampai sehari sebelum check-out (check-in 10, check-out 12 = 2 malam: tanggal 10 dan 11).
 
-**Revenue room (VHP)**
+**Forecast Revenue Room**
 
 | Angka | Rumus |
 |---|---|
@@ -215,9 +216,9 @@ Semua angka hanya menghitung status **Confirm**, kecuali Pipeline. Malam mengina
 
 | Angka | Rumus |
 |---|---|
-| Room actual | jumlah room revenue VHP di periode (sudah nett) |
-| Room forecast | jumlah (kamar × rate × malam) booking confirm, hanya malam **setelah tanggal VHP terakhir** sampai akhir periode |
-| Room revenue | room actual + room forecast |
+| Forecast room | jumlah input **Forecast Revenue Room** di periode (sudah nett) |
+| Room booking | jumlah (kamar × rate × malam) booking confirm untuk malam yang jatuh di periode |
+| Room revenue | forecast room + room booking (dijumlahkan) |
 | Est. BQT revenue per acara | pax × paket rate |
 | Banquet | jumlah Est. BQT revenue acara confirm yang tanggalnya di periode |
 | Total | room revenue + banquet |
@@ -226,7 +227,7 @@ Semua angka hanya menghitung status **Confirm**, kecuali Pipeline. Malam mengina
 
 **Basis Nett / Gross** (tax & service 21%)
 
-| Basis | Booking (rate gross) | VHP & budget (nett) |
+| Basis | Booking (rate gross) | Forecast revenue room & budget (nett) |
 |---|---|---|
 | Nett (bawaan) | rate ÷ 1,21 | apa adanya |
 | Gross | apa adanya | nilai × 1,21 |
@@ -265,7 +266,7 @@ Rentang lintas bulan, misalnya 30 Des – 2 Jan: target = (budget Des ÷ 31 × 2
 
 | Angka | Rumus |
 |---|---|
-| Room revenue | kamar × rate × malam yang jatuh di periode (rate booking, bukan VHP) |
+| Room revenue | kamar × rate × malam yang jatuh di periode (rate booking saja, tanpa Forecast Revenue Room) |
 | ARR booking | room revenue ÷ room nights |
 | Total | room revenue + banquet |
 | % share | total segment (atau sales) ÷ total semua segment |
@@ -274,10 +275,10 @@ Rentang lintas bulan, misalnya 30 Des – 2 Jan: target = (budget Des ÷ 31 × 2
 ## Pertanyaan umum
 
 - **Kenapa booking saya tidak masuk angka dashboard?** Hanya status **Confirm** yang dihitung. Inquiry sampai Tentative masuk Pipeline. Pastikan juga tanggalnya ada di periode yang sedang dilihat.
-- **Kenapa room revenue di dashboard berbeda dengan booking?** Untuk tanggal yang sudah ada data VHP, dashboard memakai angka VHP (actual), bukan rate booking. Selain itu, basis **Nett** membagi rate booking dengan 1,21.
+- **Kenapa room revenue di dashboard lebih besar dari booking?** Dashboard menjumlahkan booking confirm dengan **Forecast Revenue Room** yang diisi Manager. Selain itu, basis **Nett** membagi rate booking dengan 1,21.
 - **Kenapa kekurangan budget besar saat filter sebagian bulan?** Lihat baris **Target periode**: kekurangan dihitung dari budget yang dibagi rata per hari, bukan budget penuh. Untuk melihat posisi sampai akhir bulan, lihat **Proyeksi** dan **Sisa yang harus dikejar**.
-- **Kenapa total di Report by Segment berbeda dengan dashboard?** Report by Segment memakai rate booking untuk kamar, karena data VHP tidak memiliki segment. Dashboard memakai VHP untuk tanggal yang sudah diinput.
-- **Angka Nett dan Gross mana yang dipakai?** Nett untuk dibandingkan dengan budget dan laporan VHP. Gross untuk melihat nilai yang dibayar tamu.
+- **Kenapa total di Report by Segment berbeda dengan dashboard?** Report by Segment hanya memakai rate booking untuk kamar, karena Forecast Revenue Room tidak memiliki segment. Dashboard menambahkan Forecast Revenue Room.
+- **Angka Nett dan Gross mana yang dipakai?** Nett untuk dibandingkan dengan budget dan forecast revenue room. Gross untuk melihat nilai yang dibayar tamu.
 - **Tidak bisa simpan karena bentrok?** Pilih ruang atau jam lain, ubah status ke Inquiry/Lead, atau minta Manager mencentang "Izinkan walau bentrok".
 - **Tidak bisa edit booking?** Sales hanya bisa mengubah booking miliknya, dan booking cancel tidak bisa diubah.
 - **Halaman "page expired" (419)?** Sesi habis. Muat ulang halaman, lalu login lagi.

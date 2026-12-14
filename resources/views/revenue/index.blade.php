@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Revenue Room (VHP)'])
+@extends('layouts.app', ['title' => 'Forecast Revenue Room'])
 @php
     use App\Support\Format;
     $sumRev = (float) $rows->sum('room_revenue');
@@ -10,8 +10,8 @@
 @section('content')
 <header class="mb-5 flex flex-wrap items-end justify-between gap-4">
     <div>
-        <div class="text-[13px] font-semibold text-muted">Revenue Room (VHP) · Admin &amp; Manager</div>
-        <h1 class="mt-1 text-2xl font-extrabold">Actual Room Revenue — {{ $period->label() }}</h1>
+        <div class="text-[13px] font-semibold text-muted">Forecast Revenue Room · Admin &amp; Manager</div>
+        <h1 class="mt-1 text-2xl font-extrabold">Forecast Revenue Room — {{ $period->label() }}</h1>
     </div>
     <a class="btn-secondary" href="{{ route('reports.revenue', $period->query()) }}"><x-icon name="download" class="size-4" />Export</a>
 </header>
@@ -33,10 +33,11 @@
         <form method="POST" action="{{ route('revenue.store') }}" class="card space-y-4 p-5"
               x-data="{ avail: {{ (int) old('rooms_available', $e->rooms_available ?? $defaultAvailable ?? 0) }}, sold: {{ (int) old('rooms_sold', $e->rooms_sold ?? 0) }}, rev: '{{ old('room_revenue', $e ? number_format((float) $e->room_revenue, 0, ',', '.') : '') }}' }">
             @csrf
-            <h2 class="font-extrabold">{{ $e ? 'Ubah' : 'Input' }} harian (dari laporan VHP)</h2>
+            <h2 class="font-extrabold">{{ $e ? 'Ubah' : 'Input' }} forecast per tanggal</h2>
+            <p class="-mt-2 text-xs text-muted">Tanggal bebas, termasuk tanggal yang akan datang. Mengisi tanggal yang sudah ada akan mengganti angkanya.</p>
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="label" for="business_date">Business date</label>
-                    <input class="input" type="date" id="business_date" name="business_date" max="{{ now()->toDateString() }}" required value="{{ old('business_date', $e?->business_date->toDateString() ?? now()->subDay()->toDateString()) }}"></div>
+                <div><label class="label" for="business_date">Tanggal</label>
+                    <input class="input" type="date" id="business_date" name="business_date" required value="{{ old('business_date', $e?->business_date->toDateString() ?? now()->toDateString()) }}"></div>
                 <div><label class="label" for="rooms_available">Room available</label>
                     <input class="input" type="number" min="1" id="rooms_available" name="rooms_available" x-model="avail" required></div>
                 <div><label class="label" for="rooms_sold">Room sold</label>
@@ -53,17 +54,19 @@
                 <span>ARR: <b x-text="sold > 0 ? 'Rp ' + formatNumber(parseNumber(rev) / sold) : '-'"></b></span>
                 <span>RevPAR: <b x-text="avail > 0 ? 'Rp ' + formatNumber(parseNumber(rev) / avail) : '-'"></b></span>
             </div>
-            <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" name="lock" value="1" class="size-4 accent-brand" @checked(old('lock', $e?->is_locked ?? true))>Kunci tanggal ini setelah disimpan</label>
-            <button class="btn-primary w-full">Simpan</button>
+            <div class="flex gap-2">
+                <button class="btn-primary flex-1">Simpan</button>
+                @if ($e)<a href="{{ route('revenue.index', $period->query()) }}" class="btn-secondary">Batal</a>@endif
+            </div>
         </form>
 
         <section class="card space-y-3 p-5">
-            <h2 class="font-extrabold">Import export VHP (.xlsx / .csv)</h2>
+            <h2 class="font-extrabold">Import banyak tanggal (.xlsx / .csv)</h2>
             <p class="text-xs leading-relaxed text-muted">Kolom wajib: <code>business_date, rooms_available, rooms_sold, room_revenue, complimentary, house_use</code>. Sistem menampilkan preview dulu sebelum disimpan.
                 <a href="{{ route('revenue.template') }}" class="font-bold">Unduh template</a></p>
             <form method="POST" action="{{ route('revenue.import') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
                 @csrf
-                <label class="sr-only" for="file">File VHP</label>
+                <label class="sr-only" for="file">File forecast revenue room</label>
                 <input type="file" id="file" name="file" accept=".xlsx,.xls,.csv" required class="text-sm">
                 <button class="btn-secondary">Preview</button>
             </form>
@@ -100,7 +103,7 @@
             <h2 class="mb-3 font-extrabold">Riwayat input</h2>
             <div class="overflow-x-auto">
                 <table class="table-base min-w-[680px]">
-                    <thead><tr><th>Tanggal</th><th>Sold / Avail</th><th>Occ</th><th class="text-right">ARR</th><th class="text-right">Room revenue</th><th>Oleh</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th>Tanggal</th><th>Sold / Avail</th><th>Occ</th><th class="text-right">ARR</th><th class="text-right">Room revenue</th><th>Oleh</th><th></th></tr></thead>
                     <tbody>
                         @forelse ($rows as $r)
                             <tr>
@@ -110,28 +113,21 @@
                                 <td class="text-right">{{ Format::rupiah($r->arr()) }}</td>
                                 <td class="text-right font-bold">{{ Format::rupiah($r->room_revenue) }}</td>
                                 <td class="text-xs">{{ $r->creator?->name }}<div class="text-muted">{{ $r->source }}</div></td>
-                                <td>
-                                    @if ($r->is_locked)<span class="badge bg-emerald-50 text-emerald-800">Terkunci</span>@else<span class="badge bg-amber-50 text-amber-800">Draft</span>@endif
-                                </td>
                                 <td class="whitespace-nowrap text-right">
-                                    @if (! $r->is_locked)
-                                        <a class="text-xs font-bold" href="{{ route('revenue.index', $period->query() + ['date' => $r->business_date->toDateString()]) }}">Ubah</a>
-                                    @endif
-                                    @if (! $r->is_locked || Gate::allows('unlock-revenue'))
-                                        <form method="POST" action="{{ route('revenue.lock', $r) }}" class="inline">
-                                            @csrf
-                                            <button class="ml-2 text-xs font-bold text-muted hover:text-ink" title="{{ $r->is_locked ? 'Buka kunci' : 'Kunci' }}">{{ $r->is_locked ? 'Buka kunci' : 'Kunci' }}</button>
-                                        </form>
-                                    @endif
+                                    <a class="text-xs font-bold" href="{{ route('revenue.index', $period->query() + ['date' => $r->business_date->toDateString()]) }}">Ubah</a>
+                                    <form method="POST" action="{{ route('revenue.destroy', $r) }}" class="inline" onsubmit="return confirm('Hapus forecast revenue room {{ $r->business_date->format('d/m/Y') }}?')">
+                                        @csrf @method('DELETE')
+                                        <button class="ml-2 text-xs font-bold text-red-700 hover:underline">Hapus</button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="8" class="py-8 text-center text-muted">Belum ada input untuk bulan ini.</td></tr>
+                            <tr><td colspan="7" class="py-8 text-center text-muted">Belum ada input untuk periode ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-            <p class="mt-3 text-xs leading-relaxed text-muted">Tanggal yang sudah dikunci hanya bisa diubah Admin, dan setiap perubahan tercatat di Riwayat Perubahan. Dashboard memakai angka ini sebagai <b>Actual</b>; input sales dipakai sebagai <b>Forecast</b> untuk sisa bulan.</p>
+            <p class="mt-3 text-xs leading-relaxed text-muted">Semua tanggal bisa diubah atau dihapus kapan saja oleh Admin/Manager, dan setiap perubahan tercatat di Riwayat Perubahan. Angka ini sudah di luar booking di aplikasi, jadi di dashboard <b>dijumlahkan</b> dengan room revenue booking confirm.</p>
         </section>
     </div>
 </div>

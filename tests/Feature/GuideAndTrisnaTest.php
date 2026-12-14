@@ -31,7 +31,7 @@ class GuideAndTrisnaTest extends TestCase
 
     public function test_pencarian_panduan_menemukan_bagian_yang_tepat(): void
     {
-        $this->assertSame('Revenue Room (VHP)', Guide::search('cara import revenue dari vhp')[0]['title']);
+        $this->assertSame('Forecast Revenue Room', Guide::search('cara import forecast revenue room')[0]['title']);
         $this->assertSame('Forecast vs Budget', Guide::search('input budget setahun tempel excel')[0]['title']);
         $this->assertSame([], Guide::search('dan yang di'));
     }

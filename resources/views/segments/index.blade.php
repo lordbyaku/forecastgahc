@@ -125,7 +125,7 @@
             </tfoot>
         </table>
     </div>
-    <p class="mt-3 text-xs text-muted">Room revenue di laporan ini dihitung dari rate booking (kamar × malam di periode), karena data VHP tidak memiliki segment. Angkanya bisa berbeda dengan actual VHP di dashboard.</p>
+    <p class="mt-3 text-xs text-muted">Room revenue di laporan ini dihitung dari rate booking (kamar × malam di periode), karena input Forecast Revenue Room tidak memiliki segment. Karena itu total room di sini tidak termasuk Forecast Revenue Room yang dihitung di dashboard.</p>
 </section>
 
 <section class="card mt-5 p-5" aria-labelledby="sales-title">

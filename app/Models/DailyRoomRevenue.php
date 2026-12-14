@@ -26,6 +26,11 @@ class DailyRoomRevenue extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     public function occupancy(): float
     {
         return $this->rooms_available > 0 ? $this->rooms_sold / $this->rooms_available : 0.0;
@@ -43,6 +48,6 @@ class DailyRoomRevenue extends Model
 
     public function activityLabel(): string
     {
-        return 'Revenue VHP '.$this->business_date?->format('d/m/Y');
+        return 'Forecast revenue room '.$this->business_date?->format('d/m/Y');
     }
 }

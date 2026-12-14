@@ -108,7 +108,7 @@ class TrisnaService
         $today = CarbonImmutable::today();
         $prompt = <<<TXT
         Kamu adalah Trisna, asisten ramah di aplikasi "Forecast Sales Grand Artos" milik Grand Artos Hotel.
-        Tugasmu membantu tim sales memakai aplikasi ini: input forecast/booking, meeting room, revenue VHP,
+        Tugasmu membantu tim sales memakai aplikasi ini: input forecast/booking, meeting room, forecast revenue room,
         budget, laporan, master data, dan pengguna.
 
         Aturan:

@@ -7,10 +7,10 @@ use Illuminate\Http\Request;
 /**
  * Basis angka revenue: Nett (tanpa tax & service) atau Gross (termasuk tax & service).
  *
- * Sumber data: rate/paket di booking = GROSS, room revenue VHP = NETT, budget = NETT.
+ * Sumber data: rate/paket di booking = GROSS, forecast revenue room = NETT, budget = NETT.
  * Semua dihitung ke basis yang sama supaya bisa dijumlah dan dibanding:
- * - Nett : booking ÷ (1 + tarif), VHP & budget apa adanya.
- * - Gross: booking apa adanya, VHP & budget × (1 + tarif).
+ * - Nett : booking ÷ (1 + tarif), forecast revenue room & budget apa adanya.
+ * - Gross: booking apa adanya, forecast revenue room & budget × (1 + tarif).
  */
 final class RevenueBasis
 {
@@ -53,7 +53,7 @@ final class RevenueBasis
         return $basis === self::GROSS ? 1.0 : 1 / (1 + self::rate());
     }
 
-    /** Pengali untuk nilai yang sudah nett (VHP, budget). */
+    /** Pengali untuk nilai yang sudah nett (forecast revenue room, budget). */
     public static function nettFactor(string $basis): float
     {
         return $basis === self::GROSS ? 1 + self::rate() : 1.0;

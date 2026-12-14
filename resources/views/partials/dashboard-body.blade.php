@@ -3,7 +3,7 @@
     use App\Support\Format;
     $monthNames = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     $series = [
-        ['name' => 'Actual VHP (room)', 'data' => array_values(array_map(fn ($m) => round($m['actual']), $chart))],
+        ['name' => 'Forecast revenue room', 'data' => array_values(array_map(fn ($m) => round($m['actual']), $chart))],
         ['name' => 'On the book (confirm)', 'data' => array_values(array_map(fn ($m) => round($m['forecast']), $chart))],
         ['name' => 'Budget room + banquet', 'data' => array_values(array_map(fn ($m) => round($m['budget']), $chart))],
     ];
@@ -69,13 +69,8 @@
 
 <p class="mt-2 text-xs text-muted">
     <b>{{ \App\Support\RevenueBasis::label($summary['basis']) }}.</b>
-    Room actual dari VHP
-    @if ($summary['last_vhp_date'])
-        s/d {{ $summary['last_vhp_date']->translatedFormat('j M Y') }} ({{ Format::rupiah($summary['room_actual']) }}, {{ $summary['room_sold_actual'] }} RN)
-    @else
-        (belum ada input di periode ini)
-    @endif
-    + forecast confirm {{ Format::rupiah($summary['room_forecast']) }} ({{ $summary['room_nights_forecast'] }} RN).
+    Room = Forecast Revenue Room {{ Format::rupiah($summary['room_actual']) }} ({{ $summary['room_sold_actual'] }} RN)
+    + booking confirm {{ Format::rupiah($summary['room_forecast']) }} ({{ $summary['room_nights_forecast'] }} RN).
     @if (! $summary['period']->isFullMonth())
         Revenue hanya tanggal {{ $summary['period']->label() }}. Target periode = budget dibagi rata per hari × {{ $summary['period']->days() }} hari; proyeksi = revenue {{ $mp->label() }} penuh dibanding budget penuh.@unless ($readOnly ?? false) Rumus lengkap ada di <a href="{{ route('guide') }}#rumus-perhitungan" class="font-semibold underline">Panduan</a>.@endunless
     @endif

@@ -47,7 +47,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/revenue', [DailyRevenueController::class, 'index'])->name('revenue.index');
     Route::post('/revenue', [DailyRevenueController::class, 'store'])->name('revenue.store');
-    Route::post('/revenue/{revenue}/lock', [DailyRevenueController::class, 'toggleLock'])->name('revenue.lock');
+    Route::delete('/revenue/{revenue}', [DailyRevenueController::class, 'destroy'])->name('revenue.destroy');
     Route::post('/revenue/import', [DailyRevenueController::class, 'importPreview'])->name('revenue.import');
     Route::post('/revenue/import/confirm', [DailyRevenueController::class, 'importConfirm'])->name('revenue.import.confirm');
     Route::get('/revenue/template', [DailyRevenueController::class, 'template'])->name('revenue.template');

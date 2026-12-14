@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Menu "Forecast Revenue Room": angka revenue room per tanggal yang diisi Admin/Manager.
+ * Tanggal bebas (lalu maupun akan datang) dan bisa diubah/dihapus kapan saja; setiap perubahan tercatat di Riwayat.
+ * Angka ini sudah dikurangi booking di aplikasi, sehingga di dashboard dijumlahkan dengan booking confirm.
+ */
 class DailyRevenueController extends Controller
 {
     public function index(Request $request): View
@@ -49,20 +54,15 @@ class DailyRevenueController extends Controller
         Gate::authorize('manage-revenue');
 
         $data = $request->validate([
-            'business_date' => ['required', 'date', 'before_or_equal:today'],
+            'business_date' => ['required', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:2100-12-31'],
             'rooms_available' => ['required', 'integer', 'min:1', 'max:10000'],
             'rooms_sold' => ['required', 'integer', 'min:0', 'lte:rooms_available'],
             'room_revenue' => ['required', 'string', 'max:30'],
             'complimentary' => ['nullable', 'integer', 'min:0'],
             'house_use' => ['nullable', 'integer', 'min:0'],
-            'lock' => ['nullable', 'boolean'],
         ], ['rooms_sold.lte' => 'Room sold tidak boleh melebihi room available.']);
 
         $existing = DailyRoomRevenue::whereDate('business_date', $data['business_date'])->first();
-        if ($existing?->is_locked) {
-            return back()->withErrors(['business_date' => 'Tanggal ini terkunci. Klik "Buka kunci" di tabel dulu bila memang perlu diubah.'])->withInput();
-        }
-
         $row = $existing ?? new DailyRoomRevenue(['business_date' => $data['business_date'], 'created_by' => $request->user()->id]);
         $row->fill([
             'rooms_available' => $data['rooms_available'],
@@ -70,20 +70,21 @@ class DailyRevenueController extends Controller
             'room_revenue' => Format::parseNumber($data['room_revenue']),
             'complimentary' => $data['complimentary'] ?? 0,
             'house_use' => $data['house_use'] ?? 0,
-            'is_locked' => $request->boolean('lock'),
+            'is_locked' => false,
             'updated_by' => $request->user()->id,
         ])->save();
 
-        return redirect()->route('revenue.index', ['period' => $row->business_date->format('Y-m')])
-            ->with('status', 'Revenue '.$row->business_date->format('d/m/Y').' tersimpan.');
+        return redirect()->route('revenue.index', Period::month($row->business_date->year, $row->business_date->month)->query())
+            ->with('status', 'Forecast revenue room '.$row->business_date->format('d/m/Y').' tersimpan.');
     }
 
-    public function toggleLock(DailyRoomRevenue $revenue): RedirectResponse
+    public function destroy(DailyRoomRevenue $revenue): RedirectResponse
     {
-        Gate::authorize($revenue->is_locked ? 'unlock-revenue' : 'manage-revenue');
-        $revenue->update(['is_locked' => ! $revenue->is_locked, 'updated_by' => auth()->id()]);
+        Gate::authorize('manage-revenue');
+        $date = $revenue->business_date->format('d/m/Y');
+        $revenue->delete();
 
-        return back()->with('status', $revenue->is_locked ? 'Tanggal dikunci.' : 'Kunci dibuka.');
+        return back()->with('status', "Forecast revenue room {$date} dihapus.");
     }
 
     /** Tahap 1: upload file, tampilkan preview (belum disimpan). */
@@ -113,11 +114,6 @@ class DailyRevenueController extends Controller
                 continue;
             }
             $existing = DailyRoomRevenue::whereDate('business_date', $row['business_date'])->first();
-            if ($existing?->is_locked) {
-                $skipped++;
-
-                continue;
-            }
             $model = $existing ?? new DailyRoomRevenue(['business_date' => $row['business_date'], 'created_by' => $request->user()->id]);
             $model->fill([
                 'rooms_available' => $row['rooms_available'],
@@ -126,6 +122,7 @@ class DailyRevenueController extends Controller
                 'complimentary' => $row['complimentary'],
                 'house_use' => $row['house_use'],
                 'source' => 'import',
+                'is_locked' => false,
                 'updated_by' => $request->user()->id,
             ])->save();
             $saved++;
@@ -143,6 +140,6 @@ class DailyRevenueController extends Controller
             fputcsv($out, DailyRevenueImport::HEADERS);
             fputcsv($out, [now()->subDay()->toDateString(), 190, 120, 65000000, 0, 0]);
             fclose($out);
-        }, 'template-revenue-vhp.csv', ['Content-Type' => 'text/csv']);
+        }, 'template-forecast-revenue-room.csv', ['Content-Type' => 'text/csv']);
     }
 }

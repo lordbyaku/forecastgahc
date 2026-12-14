@@ -55,7 +55,7 @@ export default (endpoint, userName, userId) => ({
     suggestions: [
         'Bagaimana cara input booking banquet?',
         'Kenapa booking saya tidak masuk dashboard?',
-        'Cara import revenue dari VHP?',
+        'Cara input forecast revenue room?',
         'Bagaimana input budget setahun?',
     ],
 

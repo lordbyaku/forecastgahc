@@ -14,6 +14,14 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Diubah
+- Menu **Revenue Room (VHP)** menjadi **Forecast Revenue Room** (permintaan Sales Manager): Admin/Manager bisa
+  mengisi tanggal **berapa pun** (termasuk yang akan datang, juga lewat import), dan mengubah atau **menghapus**
+  kapan saja. Fitur kunci tanggal dihapus. Semua perubahan tetap tercatat di Riwayat.
+- Perhitungan room revenue di Dashboard dan Forecast vs Budget: **input Forecast Revenue Room + booking confirm
+  dijumlahkan** untuk semua tanggal (sebelumnya booking hanya dihitung setelah tanggal VHP terakhir), karena
+  forecast Manager sudah di luar booking yang diinput sales. Label kartu, grafik, export, dan panduan disesuaikan.
+
 ### Ditambahkan
 - Tema keempat **Glass Navy Gold**: kartu kaca 3D seperti Glass Gradasi di atas latar gradasi navy,
   tombol, progress bar, chatbot Trisna, dan aksen berwarna emas; warna grafik ikut menyesuaikan.

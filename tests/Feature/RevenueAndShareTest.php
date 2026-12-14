@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Models\ActivityLog;
 use App\Models\DailyRoomRevenue;
 use App\Models\ShareLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,7 +24,7 @@ class RevenueAndShareTest extends TestCase
     {
         return array_merge([
             'business_date' => now()->subDay()->toDateString(),
-            'rooms_available' => 190, 'rooms_sold' => 120, 'room_revenue' => '65.000.000', 'lock' => '1',
+            'rooms_available' => 190, 'rooms_sold' => 120, 'room_revenue' => '65.000.000',
         ], $override);
     }
 
@@ -34,29 +35,36 @@ class RevenueAndShareTest extends TestCase
         $this->actingAs($this->user(Role::Manager))->post(route('revenue.store'), $this->revenue())->assertSessionHasNoErrors();
         $row = DailyRoomRevenue::firstOrFail();
         $this->assertEquals(65000000, (float) $row->room_revenue);
-        $this->assertTrue($row->is_locked);
+        $this->assertFalse($row->is_locked);
     }
 
-    public function test_locked_date_harus_dibuka_dulu_sebelum_diubah(): void
+    public function test_tanggal_bebas_dan_bisa_diubah_atau_dihapus_kapan_saja(): void
     {
         $manager = $this->user(Role::Manager);
-        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue());
+        $future = now()->addMonths(3)->toDateString();
+        $past = now()->subYear()->toDateString();
 
-        // Terkunci: siapa pun harus membuka kunci dulu.
-        $this->actingAs($this->user(Role::Admin))->post(route('revenue.store'), $this->revenue(['room_revenue' => '1']))->assertSessionHasErrors('business_date');
+        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['business_date' => $future]))->assertSessionHasNoErrors();
+        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['business_date' => $past]))->assertSessionHasNoErrors();
+        $this->assertSame(2, DailyRoomRevenue::count());
 
-        $this->actingAs($manager)->post(route('revenue.lock', DailyRoomRevenue::first()))->assertRedirect();
-        $this->assertFalse(DailyRoomRevenue::first()->is_locked);
-        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['room_revenue' => '70.000.000']))->assertSessionHasNoErrors();
+        // Ubah tanggal yang sama kapan saja, oleh Admin maupun Manager: angka diganti, tidak dobel.
+        $this->actingAs($this->user(Role::Admin))->post(route('revenue.store'), $this->revenue(['business_date' => $future, 'room_revenue' => '70.000.000']))->assertSessionHasNoErrors();
+        $this->assertSame(2, DailyRoomRevenue::count());
+        $this->assertEquals(70000000, (float) DailyRoomRevenue::whereDate('business_date', $future)->value('room_revenue'));
 
-        $this->assertEquals(70000000, (float) DailyRoomRevenue::first()->room_revenue);
+        $row = DailyRoomRevenue::whereDate('business_date', $past)->first();
+        $this->actingAs($this->user(Role::Sales))->delete(route('revenue.destroy', $row))->assertForbidden();
+        $this->actingAs($manager)->delete(route('revenue.destroy', $row))->assertRedirect();
+        $this->assertSame(1, DailyRoomRevenue::count());
+        $this->assertTrue(ActivityLog::where('subject_type', 'DailyRoomRevenue')->where('action', 'deleted')->exists());
     }
 
-    public function test_rooms_sold_cannot_exceed_available_and_future_dates_rejected(): void
+    public function test_rooms_sold_cannot_exceed_available(): void
     {
         $manager = $this->user(Role::Manager);
         $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['rooms_sold' => 500]))->assertSessionHasErrors('rooms_sold');
-        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['business_date' => now()->addDay()->toDateString()]))->assertSessionHasErrors('business_date');
+        $this->actingAs($manager)->post(route('revenue.store'), $this->revenue(['business_date' => 'bukan-tanggal']))->assertSessionHasErrors('business_date');
     }
 
     public function test_csv_import_preview_then_confirm(): void

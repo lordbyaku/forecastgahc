@@ -16,7 +16,7 @@ use Carbon\CarbonImmutable;
  * - Room    : booking confirm, dihitung per malam yang jatuh di periode (rate x kamar), dirinci per tipe kamar.
  * - Banquet : acara confirm di periode (pax x paket rate), dirinci per type of function.
  * - Pipeline: inquiry s/d tentative di periode (belum dihitung ke total).
- * Angka room memakai rate booking, bukan VHP, karena data VHP tidak punya segment.
+ * Angka room memakai rate booking saja; input Forecast Revenue Room tidak punya segment.
  * Sales Performance: angka yang sama dikelompokkan per sales, plus matriks sales × segment.
  * Basis nett: nilai booking (gross) dibagi (1 + tarif tax & service).
  */

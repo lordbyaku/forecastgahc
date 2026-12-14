@@ -16,8 +16,10 @@ use Carbon\CarbonImmutable;
 /**
  * Perhitungan angka dashboard.
  *
- * - Room actual   : dari input VHP (daily_room_revenues).
- * - Room forecast : booking status confirm untuk malam SETELAH tanggal VHP terakhir.
+ * - Room input    : menu "Forecast Revenue Room" (daily_room_revenues), diisi Admin/Manager untuk tanggal
+ *                   berapa pun. Angka ini SUDAH dikurangi booking di aplikasi, jadi dijumlahkan (bukan menggantikan).
+ *                   Nama key tetap 'room_actual' demi kompatibilitas.
+ * - Room booking  : booking status confirm, kamar × rate × malam yang jatuh di periode.
  * - Banquet       : booking status confirm, berdasarkan tanggal acara.
  */
 class DashboardService
@@ -84,7 +86,6 @@ class DashboardService
             'to' => $to,
             'budget_months' => $budgets->count(),
             'months_in_range' => count($period->months()),
-            'last_vhp_date' => $r['last_vhp_date'],
             'room_actual' => $r['room_actual'],
             'room_sold_actual' => $r['room_sold_actual'],
             'room_forecast' => $r['room_forecast'],
@@ -94,7 +95,7 @@ class DashboardService
             'banquet_pipeline' => $r['banquet_pipeline'],
             'kpis' => [
                 $this->kpi('Total Room + Banquet', $r['total'], $budgetFull['total'], $budgetPro['total'], $p['total']),
-                $this->kpi('Room Revenue (VHP + forecast)', $r['room'], $budgetFull['room'], $budgetPro['room'], $p['room']),
+                $this->kpi('Room Revenue (forecast room + booking)', $r['room'], $budgetFull['room'], $budgetPro['room'], $p['room']),
                 $this->kpi('Banquet / Catering', $r['banquet'], $budgetFull['banquet'], $budgetPro['banquet'], $p['banquet']),
                 $this->kpi('Pipeline (inquiry s/d tentative)', $r['room_pipeline'] + $r['banquet_pipeline'], null),
             ],
@@ -103,32 +104,27 @@ class DashboardService
         ];
     }
 
-    /** Revenue room (VHP + forecast confirm setelah VHP terakhir) dan banquet dalam rentang, sesuai basis. */
+    /** Revenue room (input Forecast Revenue Room + booking confirm) dan banquet dalam rentang, sesuai basis. */
     private function revenue(CarbonImmutable $from, CarbonImmutable $to, string $basis): array
     {
         $bk = RevenueBasis::bookingFactor($basis);
         $nt = RevenueBasis::nettFactor($basis);
 
         $vhp = DateRange::within(DailyRoomRevenue::query(), 'business_date', $from, $to)->get();
-        $lastVhpDate = $vhp->max('business_date');
         $out = [
-            'last_vhp_date' => $lastVhpDate,
             'room_actual' => (float) $vhp->sum('room_revenue') * $nt,
             'room_sold_actual' => (int) $vhp->sum('rooms_sold'),
             'room_forecast' => 0.0, 'room_nights_forecast' => 0, 'room_pipeline' => 0.0,
             'banquet' => 0.0, 'banquet_pipeline' => 0.0,
         ];
 
-        $forecastFrom = $lastVhpDate ? $lastVhpDate->addDay() : $from;
-        if ($forecastFrom->lte($to)) {
-            foreach ($this->roomRows($forecastFrom, $to) as $row) {
-                $value = $row->revenueBetween($forecastFrom, $to) * $bk;
-                if ($row->booking->status === BookingStatus::Confirm) {
-                    $out['room_forecast'] += $value;
-                    $out['room_nights_forecast'] += $row->roomNightsBetween($forecastFrom, $to);
-                } else {
-                    $out['room_pipeline'] += $value;
-                }
+        foreach ($this->roomRows($from, $to) as $row) {
+            $value = $row->revenueBetween($from, $to) * $bk;
+            if ($row->booking->status === BookingStatus::Confirm) {
+                $out['room_forecast'] += $value;
+                $out['room_nights_forecast'] += $row->roomNightsBetween($from, $to);
+            } else {
+                $out['room_pipeline'] += $value;
             }
         }
 
@@ -143,7 +139,7 @@ class DashboardService
         return $out;
     }
 
-    /** Revenue per bulan dalam setahun untuk grafik dashboard: actual VHP + booking confirm, dibanding budget. */
+    /** Revenue per bulan dalam setahun untuk grafik dashboard: input Forecast Revenue Room + booking confirm, dibanding budget. */
     public function year(int $year, string $basis = RevenueBasis::NETT): array
     {
         $months = [];
@@ -160,7 +156,7 @@ class DashboardService
 
     /**
      * Laporan Forecast vs Budget 12 bulan, dipisah Room dan Banquet.
-     * Definisi sama dengan dashboard bulanan: room = VHP + confirm setelah tanggal VHP terakhir di bulan itu,
+     * Definisi sama dengan dashboard: room = input Forecast Revenue Room + booking confirm di bulan itu,
      * banquet = acara confirm. Pipeline = inquiry s/d tentative (tidak dihitung ke pencapaian).
      *
      * @return array{year: int, months: array<int, array<string, float|bool|null>>, total: array<string, float|bool|null>}
@@ -177,20 +173,15 @@ class DashboardService
             $months[$m] = array_fill_keys($keys, 0.0) + ['has_budget' => false];
         }
 
-        $lastVhp = [];
         foreach (DateRange::within(DailyRoomRevenue::query(), 'business_date', $from, $to)->get() as $row) {
-            $m = (int) $row->business_date->month;
-            $months[$m]['room_actual'] += (float) $row->room_revenue * $nt;
-            if (! isset($lastVhp[$m]) || $row->business_date->gt($lastVhp[$m])) {
-                $lastVhp[$m] = $row->business_date;
-            }
+            $months[(int) $row->business_date->month]['room_actual'] += (float) $row->room_revenue * $nt;
         }
 
-        // Jendela forecast per bulan: setelah tanggal VHP terakhir bulan itu, sampai akhir bulan.
+        // Booking dihitung per bulan kalender penuh (dijumlahkan dengan input Forecast Revenue Room).
         $windows = [];
         for ($m = 1; $m <= 12; $m++) {
             $mStart = CarbonImmutable::create($year, $m, 1);
-            $windows[$m] = [isset($lastVhp[$m]) ? CarbonImmutable::parse($lastVhp[$m])->addDay()->startOfDay() : $mStart, $mStart->endOfMonth()->startOfDay()];
+            $windows[$m] = [$mStart, $mStart->endOfMonth()->startOfDay()];
         }
 
         foreach ($this->roomRows($from, $to) as $row) {

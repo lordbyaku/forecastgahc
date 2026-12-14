@@ -47,7 +47,7 @@
         <div class="rounded-lg bg-ground p-3 text-xs leading-relaxed text-muted">
             <b class="text-ink">Hak akses</b><br>
             Admin: semua menu.<br>
-            Manager: semua booking, revenue VHP, share link, riwayat.<br>
+            Manager: semua booking, forecast revenue room, share link, riwayat.<br>
             Sales: input &amp; ubah booking miliknya.<br>
             Viewer: hanya melihat.
         </div>

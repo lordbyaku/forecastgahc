@@ -26,7 +26,6 @@ class AppServiceProvider extends ServiceProvider
         // Manager punya akses yang sama dengan Admin, KECUALI kelola pengguna (tambah user, role, reset PIN).
         Gate::define('write', fn (User $user) => $user->canWrite());
         Gate::define('manage-revenue', fn (User $user) => $user->isManagerOrAdmin());
-        Gate::define('unlock-revenue', fn (User $user) => $user->isManagerOrAdmin());
         Gate::define('manage-share', fn (User $user) => $user->isManagerOrAdmin());
         Gate::define('manage-theme', fn (User $user) => $user->isManagerOrAdmin());
         Gate::define('manage-master', fn (User $user) => $user->isManagerOrAdmin());

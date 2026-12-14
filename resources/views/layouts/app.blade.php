@@ -7,7 +7,7 @@
         ['route' => 'bookings.create', 'match' => 'bookings.create', 'label' => 'Input Forecast', 'icon' => 'plus', 'show' => $user->canWrite()],
         ['route' => 'bookings.index', 'match' => 'bookings.index|bookings.show|bookings.edit', 'label' => 'Daftar Forecast', 'icon' => 'list', 'show' => true],
         ['route' => 'availability.index', 'match' => 'availability.*', 'label' => 'Meeting Room', 'icon' => 'calendar', 'show' => true],
-        ['route' => 'revenue.index', 'match' => 'revenue.*', 'label' => 'Revenue Room (VHP)', 'icon' => 'money', 'show' => Gate::allows('manage-revenue')],
+        ['route' => 'revenue.index', 'match' => 'revenue.*', 'label' => 'Forecast Revenue Room', 'icon' => 'money', 'show' => Gate::allows('manage-revenue')],
         ['route' => 'budget.index', 'match' => 'budget.*', 'label' => 'Forecast vs Budget', 'icon' => 'target', 'show' => true],
         ['route' => 'segments.index', 'match' => 'segments.*', 'label' => 'Report by Segment', 'icon' => 'pie', 'show' => true],
         ['route' => 'reports.index', 'match' => 'reports.*', 'label' => 'Laporan & Export', 'icon' => 'report', 'show' => true],

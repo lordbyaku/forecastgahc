@@ -22,7 +22,7 @@ class BudgetReportExport implements FromArray, ShouldAutoSize, WithHeadings, Wit
     {
         return [
             'Bulan',
-            'Room Actual (VHP)', 'Room Forecast (confirm)', 'Room Total', 'Budget Room', 'Variance Room', '% Room',
+            'Room Forecast (input)', 'Room Booking (confirm)', 'Room Total', 'Budget Room', 'Variance Room', '% Room',
             'Banquet (confirm)', 'Budget Banquet', 'Variance Banquet', '% Banquet',
             'Total', 'Budget Total', 'Variance Total', '% Total',
             'Pipeline (inquiry s/d tentative)',

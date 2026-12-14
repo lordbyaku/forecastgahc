@@ -36,7 +36,7 @@ class ReportController extends Controller
         Gate::authorize('manage-revenue');
         $period = Period::fromRequest($request);
 
-        return Excel::download(new DailyRevenueExport($period), 'revenue-vhp-'.$period->slug().'.xlsx');
+        return Excel::download(new DailyRevenueExport($period), 'forecast-revenue-room-'.$period->slug().'.xlsx');
     }
 
     /** Report kontak: Nama Company, PIC, No. telepon PIC. */
