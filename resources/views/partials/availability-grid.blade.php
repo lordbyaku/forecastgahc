@@ -46,10 +46,11 @@
     </div>
 
     <div class="mt-3 overflow-x-auto">
-        <table class="w-full min-w-[900px] table-fixed border-separate border-spacing-1 text-xs">
+        {{-- Kolom nama ruang dibekukan (sticky); yang bergeser ke samping hanya tanggal. --}}
+        <table class="w-full min-w-[760px] table-fixed border-separate border-spacing-1 text-xs sm:min-w-[900px]">
             <thead>
                 <tr>
-                    <th scope="col" class="w-40 text-left font-bold text-muted">Ruang</th>
+                    <th scope="col" class="avail-sticky w-28 text-left font-bold text-muted sm:w-40">Ruang</th>
                     @foreach ($grid['dates'] as $date)
                         <th scope="col" @class(['px-1 text-left font-bold', 'text-brand' => $date->isToday(), 'text-muted' => ! $date->isToday()])>
                             {{ $date->translatedFormat('D j') }}
@@ -60,7 +61,7 @@
             <tbody>
                 @forelse ($grid['rooms'] as $room)
                     <tr>
-                        <th scope="row" @class(['text-left text-[13px] font-semibold', 'pl-3 font-medium text-muted' => in_array($room->id, $partIds, true)])>
+                        <th scope="row" @class(['avail-sticky text-left text-[13px] font-semibold leading-tight', 'pl-3 font-medium text-muted' => in_array($room->id, $partIds, true)])>
                             {{ $room->name }}
                             @if ($room->isCombined())<div class="text-[10px] font-normal text-muted">gabungan</div>@endif
                         </th>

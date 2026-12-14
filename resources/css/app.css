@@ -390,6 +390,18 @@
     [data-theme='glass-navy'] .bg-sidebar { background-color: #081534; }
 }
 
+/* Grid availability: kolom nama ruang tetap di kiri saat tanggal digeser */
+.avail-sticky {
+    position: sticky; left: 0; z-index: 2;
+    background: var(--avail-sticky-bg, #fff);
+    box-shadow: 6px 0 8px -6px rgba(15, 23, 42, .25);
+    padding-right: .35rem;
+}
+[data-theme^='glass'] { --avail-sticky-bg: #191536; }
+[data-theme='glass-solid'] { --avail-sticky-bg: #0d5961; }
+[data-theme='glass-navy'] { --avail-sticky-bg: #0b1b45; }
+[data-theme^='glass'] .avail-sticky { box-shadow: 8px 0 10px -6px rgba(0, 0, 0, .55); border-radius: 10px; }
+
 /* Kartu KPI: status terhadap budget */
 .kpi-gap-short { background: #fdecec; color: #9f1d1d; }
 .kpi-gap-over { background: #e3f6ee; color: #0f6b4a; }

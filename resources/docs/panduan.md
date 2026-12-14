@@ -23,7 +23,7 @@ pencapaian terhadap budget selalu terbarui otomatis.
 
 ## Tampilan dan menu
 
-- **Komputer/laptop**: **sidebar** di kiri berisi semua menu. Klik **Perkecil menu** untuk menyisakan ikon saja. Pilihan ini diingat browser.
+- **Komputer/laptop**: **sidebar** di kiri berisi semua menu. Klik tombol bulat **«** di tepi kanan sidebar (atau **Perkecil menu** di bawah) untuk menyisakan ikon saja; klik **»** untuk melebarkan lagi. Pilihan ini diingat browser.
 - **HP dan tablet**: menu ada di **bawah layar**: **Dashboard**, **Forecast** (daftar), **Input** (tombol + di tengah, untuk Admin/Manager/Sales), **Ruang** (meeting room), dan **Menu** (☰). Viewer melihat **Segment** menggantikan Input. Ketuk **Menu** untuk membuka semua menu lain, Tema, Ganti PIN, dan Keluar; tutup dengan ✕, mengetuk area gelap, atau tombol Esc.
 - **Tema tampilan** (hanya Admin/Manager): klik **Tema** di bawah sidebar lalu pilih **Glass Gradasi** (kartu kaca 3D di atas latar gelap penuh warna, bawaan), **Glass Solid** (kartu kaca yang sama di atas latar satu warna teal), **Glass Navy Gold** (kartu kaca di atas latar gradasi navy dengan tombol emas), atau **Klasik** (terang dan sederhana). Tema yang dipilih berlaku untuk **semua pengguna**. Sales dan Viewer tidak bisa mengganti tema.
 - **Filter tanggal**: hampir semua halaman punya filter **Dari tanggal** s/d **Sampai tanggal** dan tombol cepat **Hari ini**, **Minggu ini**, **Bulan ini**, **Bulan lalu**, **Tahun ini**. Bawaannya bulan berjalan.
@@ -103,6 +103,7 @@ Tips pengisian:
 - Tombol **Minggu lalu / Minggu ini / Minggu depan**, atau pilih **Dari tanggal – Sampai tanggal** lalu klik **Tampilkan** (maksimal 31 hari).
 - Warna: **hijau** = confirm, **oranye putus-putus** = tentative, **putih bergaris** = inquiry/lead, **arsir abu-abu** = terpakai lewat ruang gabungan ("via Jati"), **abu polos** = kosong.
 - Klik kotak kosong untuk langsung membuat inquiry di ruang dan tanggal itu.
+- Di HP (atau layar sempit), geser tabel ke samping untuk melihat tanggal lain; kolom **nama ruang tetap di kiri** sehingga selalu terlihat.
 
 ## Forecast Revenue Room
 

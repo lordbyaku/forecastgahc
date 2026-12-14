@@ -41,6 +41,14 @@
         class="fixed inset-x-0 bottom-0 z-[60] flex max-h-[88dvh] flex-col rounded-t-3xl max-lg:invisible max-lg:translate-y-full bg-sidebar pb-[env(safe-area-inset-bottom)] text-[#e6eaee] transition-all duration-200 max-lg:overflow-y-auto lg:sticky lg:z-40 lg:inset-auto lg:top-0 lg:h-screen lg:max-h-none lg:rounded-none lg:pb-0"
         aria-label="Menu utama">
         <div class="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-white/30 lg:hidden" aria-hidden="true"></div>
+        {{-- Desktop: tombol bulat di tepi kanan sidebar untuk memperkecil/memperlebar menu --}}
+        <button type="button" @click="$store.sidebar.toggle()"
+                class="sidebar-toggle absolute top-7 -right-3.5 z-10 hidden size-7 items-center justify-center rounded-full border-2 border-white/70 bg-brand text-white shadow-lg hover:brightness-110 lg:flex"
+                :aria-label="$store.sidebar.collapsed ? 'Perlebar menu' : 'Perkecil menu'"
+                :title="$store.sidebar.collapsed ? 'Perlebar menu' : 'Perkecil menu'">
+            <x-icon x-show="!$store.sidebar.collapsed" name="chevrons-left" class="size-4" />
+            <x-icon x-cloak x-show="$store.sidebar.collapsed" name="chevrons-right" class="size-4" />
+        </button>
         <div class="flex items-center gap-3 px-4 pt-4 pb-4 lg:pt-6 lg:pb-5">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand font-extrabold text-white">GA</div>
             <div x-show="!$store.sidebar.compact" class="min-w-0 lg:block">

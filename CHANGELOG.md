@@ -14,6 +14,12 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+### Ditambahkan
+- Desktop: tombol bulat **«/»** di tepi kanan sidebar untuk memperkecil/memperlebar menu (tombol
+  "Perkecil menu" di bawah tetap ada).
+- Grid Meeting Room: kolom **nama ruang dibekukan** di kiri; saat digeser ke samping (terutama di HP)
+  yang bergerak hanya kolom tanggal. Kolom nama ruang di HP dibuat lebih ramping.
+
 ## [1.4.0] - 2026-12-14
 
 ### Diubah
