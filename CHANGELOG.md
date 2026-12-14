@@ -14,6 +14,8 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-14
+
 ### Ditambahkan
 - Desktop: tombol bulat **«/»** di tepi kanan sidebar untuk memperkecil/memperlebar menu (tombol
   "Perkecil menu" di bawah tetap ada).
