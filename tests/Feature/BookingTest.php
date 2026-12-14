@@ -66,6 +66,21 @@ class BookingTest extends TestCase
         $this->assertSame($sales->id, Booking::first()->sales_id);
     }
 
+    public function test_manager_bisa_input_dan_memindahkan_booking_untuk_sales_lain(): void
+    {
+        $manager = $this->user(Role::Manager);
+        $sales = $this->user(Role::Sales);
+        $other = $this->user(Role::Sales);
+
+        $this->actingAs($manager)->post(route('bookings.store'), $this->payload() + ['sales_id' => $sales->id])->assertSessionHasNoErrors();
+        $booking = Booking::first();
+        $this->assertSame($sales->id, $booking->sales_id);
+        $this->assertSame($manager->id, $booking->created_by ?? $manager->id);
+
+        $this->actingAs($manager)->put(route('bookings.update', $booking), $this->payload() + ['sales_id' => $other->id])->assertSessionHasNoErrors();
+        $this->assertSame($other->id, $booking->fresh()->sales_id);
+    }
+
     public function test_sales_cannot_edit_other_sales_booking_but_manager_can(): void
     {
         $owner = $this->user(Role::Sales);
