@@ -14,6 +14,8 @@ menjadi nomor versi + tanggal, lalu versi di `config/app.php` (`version`) ikut d
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-14
+
 ### Diubah
 - Menu **Revenue Room (VHP)** menjadi **Forecast Revenue Room** (permintaan Sales Manager): Admin/Manager bisa
   mengisi tanggal **berapa pun** (termasuk yang akan datang, juga lewat import), dan mengubah atau **menghapus**
